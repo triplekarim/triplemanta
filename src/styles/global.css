@@ -203,13 +203,11 @@ button {
   border-radius: var(--r-lg);
   isolation: isolate;
   backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
 }
 
 .glass {
   background: var(--glass-bg);
   backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
 }
 
 /* hoverable card: lifts and brightens slightly */
@@ -262,7 +260,6 @@ button {
   line-height: 1;
   cursor: pointer;
   backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
   transition:
     transform var(--dur) var(--ease-spring),
     background var(--dur-fast) var(--ease-out),

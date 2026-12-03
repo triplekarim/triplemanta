@@ -77,7 +77,6 @@
 
 /* ---------- header ---------- */
 .header {
-  -webkit-backdrop-filter: blur(16px) saturate(140%);
   backdrop-filter: blur(16px) saturate(140%);
 }
 
@@ -266,7 +265,6 @@ starlight-toc a[aria-current="true"] {
 
 mobile-starlight-toc nav {
   background-color: var(--sl-color-bg-nav);
-  -webkit-backdrop-filter: blur(16px) saturate(140%);
   backdrop-filter: blur(16px) saturate(140%);
 }
 
