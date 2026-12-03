@@ -1,0 +1,87 @@
+---
+import ProductArt from "./ProductArt.astro";
+import { STATUS_LABEL, type Product } from "../../lib/products";
+
+interface Props {
+  product: Product;
+}
+
+const { product } = Astro.props;
+const d = product.data;
+---
+
+<a href={product.href} class="pcard" data-reveal>
+  <ProductArt product={product} size="sm" class="pcard-art" />
+  <div class="pcard-body">
+    <div class="pcard-head">
+      <h3>{d.title}</h3>
+      <span class:list={["pcard-badge", `is-${d.status}`]}>{product.priceLabel ?? STATUS_LABEL[d.status]}</span>
+    </div>
+    <p class="muted">{d.tagline}</p>
+  </div>
+</a>
+
+<style>
+  .pcard {
+    display: flex;
+    flex-direction: column;
+    color: var(--text);
+  }
+
+  .pcard:hover {
+    color: var(--text);
+  }
+
+  .pcard :global(.pcard-art) {
+    aspect-ratio: 16 / 10;
+    border-radius: var(--r-lg);
+    transition: transform var(--dur) var(--ease-spring);
+  }
+
+  .pcard:hover :global(.pcard-art) {
+    transform: translateY(-3px);
+  }
+
+  .pcard-body {
+    display: grid;
+    gap: 0.5rem;
+    padding: 1.1rem 0.25rem 0.5rem;
+  }
+
+  .pcard-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .pcard-body p {
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+
+  .pcard-badge {
+    flex: none;
+    padding: 0.2rem 0.65rem;
+    border-radius: var(--r-pill);
+    background: var(--fill-3);
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    font-weight: 500;
+  }
+
+  .pcard-badge.is-free {
+    background: rgba(106, 165, 184, 0.12);
+    color: var(--tide-400);
+  }
+
+  .pcard-badge.is-updating {
+    background: rgba(209, 138, 43, 0.12);
+    color: #e0a458;
+  }
+
+  .pcard-badge.is-available {
+    background: rgba(53, 80, 160, 0.14);
+    color: var(--accent-300);
+  }
+</style>

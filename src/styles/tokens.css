@@ -1,0 +1,81 @@
+:root {
+  /* ---------- colour ---------- */
+  --bg: #000;
+  --surface-1: #020309;
+  --surface-2: #04060d;
+  --surface-3: #080b16;
+
+  /* deep-sea blues only: nothing brighter than a midnight navy, text accents are pale and desaturated */
+  --accent-950: #010207;
+  --accent-900: #01050f;
+  --accent-800: #020a1c;
+  --accent-700: #030e29;
+  --accent-600: #041336;
+  --accent-500: #061945;
+  --accent-400: #1f3266;
+  --accent-300: #a3adc6;
+  /* a muted teal for "free" highlights */
+  --tide-400: #6aa5b8;
+  --glow: rgba(4, 19, 54, 0.5);
+
+  --text: #f3f5fa;
+  --text-muted: #9ba2b3;
+  --text-faint: #6a7080;
+
+  /* ---------- gradients ---------- */
+  /* near-flat fills: a whisper of light at the top, no bright blends */
+  --grad-accent: linear-gradient(180deg, #08173f 0%, #050f2c 100%);
+  --grad-accent-hover: linear-gradient(180deg, #0b1d4d 0%, #071436 100%);
+  --grad-text-accent: linear-gradient(180deg, #c4cde6 0%, #7d8db8 100%);
+  --grad-text-tide: linear-gradient(120deg, #c4cde6 0%, #6aa5b8 50%, #7d8db8 100%);
+
+  /* tonal fills (white over black) used instead of outlines */
+  --fill-1: rgba(255, 255, 255, 0.02);
+  --fill-2: rgba(255, 255, 255, 0.04);
+  --fill-3: rgba(255, 255, 255, 0.07);
+  /* card surface: near-black with a faint blue cast */
+  --card-bg: linear-gradient(180deg, rgba(11, 39, 128, 0.06), rgba(3, 15, 56, 0.02) 60%), rgba(255, 255, 255, 0.01);
+  --card-bg-hover: linear-gradient(180deg, rgba(11, 39, 128, 0.1), rgba(3, 15, 56, 0.04) 60%), rgba(255, 255, 255, 0.015);
+
+  /* frosted glass */
+  --glass-bg: rgba(3, 4, 10, 0.6);
+  --glass-blur: blur(20px) saturate(140%);
+
+  /* ---------- shape ---------- */
+  --r-xs: 8px;
+  --r-sm: 12px;
+  --r-md: 18px;
+  --r-lg: 28px;
+  --r-xl: 40px;
+  --r-pill: 999px;
+
+  /* ---------- type ---------- */
+  --font-display: "General Sans", system-ui, sans-serif;
+  --font-body: "General Sans", system-ui, sans-serif;
+  --font-mono: ui-monospace, "JetBrains Mono", "SFMono-Regular", Menlo, monospace;
+
+  /* ---------- layout ---------- */
+  --container: 76rem;
+  --gutter: clamp(1.25rem, 5vw, 3rem);
+  --section-gap: clamp(4.75rem, 10vw, 7.5rem);
+  --nav-h: 4rem;
+
+  /* ---------- motion ---------- */
+  /* soft spring: a touch of overshoot, settles quickly */
+  --ease-spring: linear(
+    0, 0.009, 0.037 2.7%, 0.149 5.7%, 0.592 15.6%, 0.784 21.3%, 0.906 27.2%,
+    0.974 33%, 1.004 38.5%, 1.015 44.6%, 1.012 52.6%, 1.002 70.3%, 1
+  );
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-fast: 250ms;
+  --dur: 600ms;
+  --dur-slow: 1100ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --ease-spring: ease-out;
+    --dur: 1ms;
+    --dur-slow: 1ms;
+  }
+}

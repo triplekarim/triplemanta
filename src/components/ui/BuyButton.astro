@@ -1,0 +1,43 @@
+---
+/** The main action for a product: Polar overlay checkout, an external store, or its docs. */
+import Icon from "./Icon.astro";
+import { STATUS_LABEL, type Product } from "../../lib/products";
+
+interface Props {
+  product: Product;
+  class?: string;
+}
+
+const { product, class: className } = Astro.props;
+const { cta } = product;
+---
+
+{
+  cta ? (
+    <a
+      href={cta.href}
+      class:list={["btn btn-primary", className]}
+      data-polar-checkout={cta.overlay ? "" : undefined}
+      {...(cta.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+    >
+      {cta.label}
+      <Icon name={cta.external ? "arrow-up-right" : "arrow-right"} />
+    </a>
+  ) : (
+    <span class:list={["btn btn-soon", className]} aria-disabled="true">
+      {STATUS_LABEL[product.data.status]}
+    </span>
+  )
+}
+
+<style>
+  .btn-soon {
+    color: var(--text-muted);
+    cursor: default;
+  }
+
+  .btn-soon:hover {
+    color: var(--text-muted);
+    background: var(--fill-2);
+  }
+</style>

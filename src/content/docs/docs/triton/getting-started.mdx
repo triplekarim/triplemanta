@@ -1,0 +1,31 @@
+---
+title: Installing Triton
+description: Install and set up the Triton Framework.
+sidebar:
+  order: 1
+---
+
+import { Aside, Steps } from "@astrojs/starlight/components";
+
+<Aside type="caution" title="Work in progress">
+  This page is still being written.
+</Aside>
+
+## Installation
+
+<Steps>
+
+1. Get the Triton Framework from the [product page](/products/triton-framework).
+2. Insert it into your place in Roblox Studio.
+3. Publish and play. Data, stats and character handling work out of the box.
+
+</Steps>
+
+## Example
+
+```luau title="ServerScriptService/Example.server.luau"
+-- placeholder: replace with a real Triton snippet
+local Triton = require(game.ReplicatedStorage.Triton)
+
+Triton.Stats:Define("Credits", { default = 0, leaderstat = true })
+```

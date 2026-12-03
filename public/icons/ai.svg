@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="#fff" fill-rule="evenodd">
+<!-- R15 blocky avatar, front view: wide torso, arms tight against it, thin joint lines at the hands, lower torso and feet -->
+<path d="M45 4h10c5 0 8 3 8 8v10c0 5-3 8-8 8H45c-5 0-8-3-8-8V12c0-5 3-8 8-8Zm-.5 9a2 2.6 0 1 0 0 5.2 2 2.6 0 1 0 0-5.2Zm11 0a2 2.6 0 1 0 0 5.2 2 2.6 0 1 0 0-5.2ZM43.5 21c3.6 3.4 9.4 3.4 13 0l-1.5-1.4c-2.8 2.4-7.2 2.4-10 0Z"/>
+<rect x="30" y="31" width="40" height="32.5" rx="1.5"/>
+<rect x="30" y="64.5" width="40" height="6" rx="1.5"/>
+<rect x="10" y="31" width="19.2" height="32.5" rx="1.5"/><rect x="10" y="64.5" width="19.2" height="6" rx="1.5"/>
+<rect x="70.8" y="31" width="19.2" height="32.5" rx="1.5"/><rect x="70.8" y="64.5" width="19.2" height="6" rx="1.5"/>
+<rect x="30" y="71.5" width="19.5" height="19" rx="1.5"/><rect x="30" y="91.5" width="19.5" height="5" rx="1.5"/>
+<rect x="50.5" y="71.5" width="19.5" height="19" rx="1.5"/><rect x="50.5" y="91.5" width="19.5" height="5" rx="1.5"/>
+</svg>

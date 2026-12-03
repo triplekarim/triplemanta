@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="#fff" fill-rule="evenodd">
+<!-- a player list: avatar and name bar per row -->
+<circle cx="19" cy="24" r="9"/><rect x="34" y="18" width="56" height="12" rx="6"/>
+<circle cx="19" cy="50" r="9"/><rect x="34" y="44" width="44" height="12" rx="6"/>
+<circle cx="19" cy="76" r="9"/><rect x="34" y="70" width="50" height="12" rx="6"/>
+</svg>

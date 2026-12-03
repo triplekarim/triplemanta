@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="#fff" fill-rule="evenodd">
+<!-- a flag on a pole: take the point -->
+<rect x="18" y="8" width="7" height="86" rx="3.5"/>
+<path d="M25 12h55c2 0 3 2 2 4l-9 15 9 15c1 2 0 4-2 4H25Z"/>
+<rect x="10" y="88" width="23" height="6" rx="3"/>
+</svg>

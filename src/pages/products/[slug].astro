@@ -1,0 +1,216 @@
+---
+import { render } from "astro:content";
+import Base from "../../layouts/Base.astro";
+import ProductArt from "../../components/ui/ProductArt.astro";
+import BuyButton from "../../components/ui/BuyButton.astro";
+import ProductCard from "../../components/ui/ProductCard.astro";
+import Icon from "../../components/ui/Icon.astro";
+import TextReveal from "../../components/ui/TextReveal.astro";
+import { getProducts, isEcosystem, KIND_LABEL, STATUS_LABEL, type Product } from "../../lib/products";
+import "../../styles/prose.css";
+
+export async function getStaticPaths() {
+  const products = await getProducts();
+  return products.map((product) => ({
+    params: { slug: product.id },
+    // suggest other products of the same family: systems with systems, classics with classics
+    props: {
+      product,
+      // coming-soon products have a page but never show up as a card
+      others: products
+        .filter(
+          (p) => p.id !== product.id && p.data.status !== "coming-soon" && (p.data.kind === "classic") === (product.data.kind === "classic"),
+        )
+        .slice(0, 3),
+    },
+  }));
+}
+
+interface Props {
+  product: Product;
+  others: Product[];
+}
+
+const { product, others } = Astro.props;
+const d = product.data;
+const { Content } = await render(product);
+const builtOnTriton = isEcosystem(product);
+---
+
+<Base title={d.title} description={d.summary}>
+  <section class="phero" style={`--h1:${d.hue[0]};--h2:${d.hue[1]}`}>
+    <div class="container phero-inner">
+      <div class="phero-copy">
+        <a href="/products" class="back"><Icon name="arrow-right" class="back-icon" /> All products</a>
+        <p class="section-index">
+          {KIND_LABEL[d.kind]}
+          {builtOnTriton && " · Requires Triton Framework"}
+        </p>
+        <h1><TextReveal text={d.title} /></h1>
+        <p class="phero-tagline" data-reveal>{d.tagline}</p>
+        <p class="muted phero-summary" data-reveal>{d.summary}</p>
+        <div class="phero-actions" data-reveal>
+          <BuyButton product={product} />
+          {d.docs && <a href={d.docs} class="btn">Documentation</a>}
+          {product.cta && <span class="phero-price">{product.priceLabel ?? STATUS_LABEL[d.status]}</span>}
+        </div>
+      </div>
+      <div class="phero-art-wrap" data-reveal>
+        <ProductArt product={product} class="phero-art" />
+      </div>
+    </div>
+  </section>
+
+  {
+    d.features.length > 0 && (
+      <section class="section">
+        <div class="container">
+          <h2 class="gradient-text section-title" data-reveal>
+            What's inside
+          </h2>
+          <div class="features" data-reveal-stagger>
+            {d.features.map((f) => (
+              <div class="feature" data-reveal>
+                <h3>{f.title}</h3>
+                <p class="muted">{f.text}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <section class="container prose body" data-reveal>
+    <Content />
+  </section>
+
+  {
+    others.length > 0 && (
+      <section class="section">
+        <div class="container">
+          <h2 class="gradient-text section-title" data-reveal>
+            {d.kind === "classic" ? "More classics" : "Works great with"}
+          </h2>
+          <div class="others" data-reveal-stagger>
+            {others.map((p) => (
+              <ProductCard product={p} />
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+</Base>
+
+<style>
+  .phero {
+    position: relative;
+    isolation: isolate;
+    padding-block: calc(var(--nav-h) + clamp(2rem, 6vw, 4rem)) 2rem;
+    background: radial-gradient(60% 60% at 80% 30%, color-mix(in srgb, var(--h1) 18%, transparent), transparent 70%);
+  }
+
+  .phero-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(2rem, 5vw, 4rem);
+  }
+
+  .phero-copy {
+    display: grid;
+    gap: 1rem;
+    justify-items: start;
+  }
+
+  .back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-bottom: 1rem;
+    color: var(--text-muted);
+    font-size: 0.9375rem;
+  }
+
+  .back :global(.back-icon) {
+    transform: rotate(180deg);
+  }
+
+  .phero .section-index {
+    margin-bottom: 0;
+  }
+
+  h1 {
+    font-size: clamp(3rem, 7vw, 5rem);
+    line-height: 0.95;
+  }
+
+  .phero-tagline {
+    font-size: 1.3rem;
+    font-weight: 550;
+    letter-spacing: -0.01em;
+  }
+
+  .phero-summary {
+    max-width: 34rem;
+    font-size: 1.0625rem;
+  }
+
+  .phero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 0.75rem;
+  }
+
+  .phero-price {
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+
+  .phero-art-wrap {
+    overflow: hidden;
+    border-radius: var(--r-xl);
+  }
+
+  .phero-art-wrap :global(.phero-art) {
+    aspect-ratio: 4 / 3;
+  }
+
+  .section-title {
+    margin-bottom: 2rem;
+  }
+
+  .features,
+  .others {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+    gap: 2rem 1.5rem;
+  }
+
+  .feature {
+    display: grid;
+    gap: 0.5rem;
+    align-content: start;
+  }
+
+  .feature p {
+    font-size: 0.9375rem;
+  }
+
+  .body {
+    max-width: 46rem;
+  }
+
+  .body:empty {
+    display: none;
+  }
+
+  @media (max-width: 56rem) {
+    .phero-inner {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="#fff" fill-rule="evenodd">
+<!-- a robot head -->
+<circle cx="50" cy="11" r="6"/><rect x="47.5" y="14" width="5" height="12" rx="2"/>
+<path d="M30 25h40a14 14 0 0 1 14 14v26a14 14 0 0 1-14 14H30a14 14 0 0 1-14-14V39a14 14 0 0 1 14-14Zm7 15a7 7 0 1 0 0 14 7 7 0 1 0 0-14Zm26 0a7 7 0 1 0 0 14 7 7 0 1 0 0-14ZM39 61a3 3 0 0 0 0 6h22a3 3 0 0 0 0-6Z"/>
+<rect x="6" y="42" width="7" height="20" rx="3"/><rect x="87" y="42" width="7" height="20" rx="3"/>
+<path d="M30 83h40l-4 9H34Z"/>
+</svg>

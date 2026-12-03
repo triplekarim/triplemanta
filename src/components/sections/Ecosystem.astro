@@ -1,0 +1,45 @@
+---
+/** "One framework. Every system plugs in." — shown on the home page when the hero isn't already the framework. */
+import EcosystemMap from "./EcosystemMap.astro";
+import type { Product } from "../../lib/products";
+
+interface Props {
+  products: Product[];
+}
+
+const { products } = Astro.props;
+---
+
+<section id="ecosystem" class="section eco">
+  <div class="container eco-inner">
+    <div class="eco-copy" data-reveal>
+      <h2 class="gradient-text">One framework.<br />Every system plugs in.</h2>
+      <p class="eco-lead muted">
+        Our systems aren't isolated scripts. They're built on the free Triton Framework and talk to each other out of the
+        box. Your weapons know about your NPCs, your menu knows about your stats, and you don't write the glue code.
+      </p>
+    </div>
+    <EcosystemMap products={products} />
+  </div>
+</section>
+
+<style>
+  .eco-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(2rem, 6vw, 5rem);
+  }
+
+  .eco-lead {
+    max-width: 32rem;
+    margin-top: 1.5rem;
+    font-size: 1.125rem;
+  }
+
+  @media (max-width: 56rem) {
+    .eco-inner {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

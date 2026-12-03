@@ -1,0 +1,60 @@
+---
+import Base from "../../layouts/Base.astro";
+import PageHeader from "../../components/layout/PageHeader.astro";
+import ProductCard from "../../components/ui/ProductCard.astro";
+import { getProducts } from "../../lib/products";
+
+const products = await getProducts();
+const groups = [
+  { title: "Available now", lead: "", items: products.filter((p) => p.data.kind !== "classic" && p.data.status !== "coming-soon") },
+  {
+    title: "Classics",
+    lead: "Our original standalone systems.",
+    items: products.filter((p) => p.data.kind === "classic"),
+  },
+].filter((g) => g.items.length);
+---
+
+<Base title="Products" description="Every tripleManta system, all built on the free Triton Framework.">
+  <PageHeader
+    eyebrow="Products"
+    title="Products."
+    lead="Start with the free Triton Framework, then add the systems your game needs. They all plug into each other."
+  />
+  {
+    groups.map((g) => (
+      <section class="container group">
+        <h2 class="group-title" data-reveal>
+          {g.title}
+        </h2>
+        {g.lead && <p class="muted group-lead" data-reveal>{g.lead}</p>}
+        <div class="grid" data-reveal-stagger>
+          {g.items.map((p) => (
+            <ProductCard product={p} />
+          ))}
+        </div>
+      </section>
+    ))
+  }
+</Base>
+
+<style>
+  .group + .group {
+    margin-top: 4rem;
+  }
+
+  .group-title {
+    margin-bottom: 1.5rem;
+    font-size: clamp(2rem, 4vw, 2.75rem);
+  }
+
+  .group-lead {
+    margin: -0.75rem 0 1.5rem;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+    gap: 1.25rem;
+  }
+</style>

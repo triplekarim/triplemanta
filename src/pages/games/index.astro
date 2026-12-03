@@ -1,0 +1,84 @@
+---
+import { getCollection } from "astro:content";
+import { Image } from "astro:assets";
+import Base from "../../layouts/Base.astro";
+import PageHeader from "../../components/layout/PageHeader.astro";
+
+const games = (await getCollection("games")).sort((a, b) => a.data.order - b.data.order);
+---
+
+<Base title="Games" description="The Roblox games we make ourselves, built on the Triton Framework and our own systems.">
+  <PageHeader eyebrow="Games" title="Our games." lead="Everything we sell runs in the games we make ourselves. Here's what we're working on." />
+  <section class="container">
+    <div class="grid" data-reveal-stagger>
+      {
+        games.map((g) => (
+          <a href={`/games/${g.id}`} class="gcard" data-reveal>
+            <div class="gcard-art">
+              <Image src={g.data.cover} alt={g.data.coverAlt} widths={[480, 960]} sizes="(max-width: 56rem) 100vw, 50vw" />
+            </div>
+            <div class="gcard-head">
+              <h2>{g.data.title}</h2>
+              <span class="gcard-status">{g.data.status}</span>
+            </div>
+            <p class="muted">{g.data.tagline}</p>
+          </a>
+        ))
+      }
+    </div>
+  </section>
+</Base>
+
+<style>
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 26rem), 1fr));
+    gap: 2rem 1.5rem;
+  }
+
+  .gcard {
+    display: grid;
+    gap: 0.5rem;
+    align-content: start;
+    color: var(--text);
+  }
+
+  .gcard-art {
+    overflow: hidden;
+    margin-bottom: 0.5rem;
+    border-radius: var(--r-lg);
+    aspect-ratio: 16 / 9;
+  }
+
+  .gcard-art :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform var(--dur) var(--ease-out);
+  }
+
+  .gcard:hover .gcard-art :global(img) {
+    transform: scale(1.03);
+  }
+
+  .gcard-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .gcard-head h2 {
+    font-size: 1.375rem;
+  }
+
+  .gcard-status {
+    padding: 0.15rem 0.6rem;
+    border-radius: var(--r-pill);
+    background: var(--fill-3);
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    font-weight: 500;
+  }
+</style>

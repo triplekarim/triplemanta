@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="#fff" fill-rule="evenodd">
+<!-- a name plate hovering over a player's head -->
+<path d="M18 8h64a8 8 0 0 1 8 8v20a8 8 0 0 1-8 8H56l-6 7-6-7H18a8 8 0 0 1-8-8V16a8 8 0 0 1 8-8Zm8 11a3 3 0 0 0 0 6h48a3 3 0 0 0 0-6Zm8 10a3 3 0 0 0 0 6h32a3 3 0 0 0 0-6Z"/>
+<rect x="36" y="56" width="28" height="22" rx="6"/>
+<path d="M24 96v-6c0-5 4-9 9-9h34c5 0 9 4 9 9v6Z"/>
+</svg>

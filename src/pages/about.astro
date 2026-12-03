@@ -1,0 +1,174 @@
+---
+import Base from "../layouts/Base.astro";
+import PageHeader from "../components/layout/PageHeader.astro";
+import Icon from "../components/ui/Icon.astro";
+import { Image } from "astro:assets";
+import overlook from "../assets/about/karim-overlook.jpeg";
+import { LINKS, SITE } from "../site";
+import "../styles/prose.css";
+
+const FACTS = [
+  { label: "Founder", value: "Karim", href: "https://karim.one" },
+  { label: "Business", value: SITE.business },
+  { label: "Legal form", value: "Sole proprietorship (Einzelunternehmen)" },
+  { label: "Based in", value: "Germany" },
+];
+---
+
+<Base title="About us" description="Who's behind tripleManta, and why we build Roblox systems the way we do.">
+  <PageHeader
+    eyebrow="About us"
+    title="Hi, I'm Karim."
+    lead="I started tripleManta to make Roblox games, and to sell the tech behind them to other developers."
+  >
+    <figure class="about-photo" data-reveal>
+      <Image
+        src={overlook}
+        alt="Karim standing on a rocky overlook above a wide forested valley, under a clear blue sky."
+        widths={[640, 1024, 1440, 2040]}
+        sizes="(max-width: 76rem) 100vw, 76rem"
+        loading="eager"
+      />
+    </figure>
+  </PageHeader>
+
+  <section class="container about">
+    <div class="prose" data-reveal>
+      <h2>A bit about me</h2>
+      <p>
+        I'm a computer science student in Tübingen, Germany, and I've been building stuff on roblox since the pandemic started back in 2020. You may know me by DarthKarim, which was my online alias back then.
+      </p>
+      <p>
+        If you couldn't tell by that last fact, I'm also a huge Star Wars fan, which has quite the impact on the choice of games and products I choose to make.
+      </p>
+      <p>
+        If you want to know more about me and the other things I build, have a look at <a
+          href="https://karim.one" target="_blank" rel="noopener noreferrer">karim.one</a>.
+      </p>
+
+      <h2>A real business behind it</h2>
+      <p>
+        tripleManta is run by {SITE.business}, my sole proprietorship (Einzelunternehmen) registered in Germany. So when you buy
+        from us, you're buying from an actual registered business, not an anonymous account. You can find the full legal details in the <a
+          href="/imprint">imprint</a
+        >.
+      </p>
+    </div>
+
+    <aside class="facts" data-reveal>
+      <dl>
+        {
+          FACTS.map((f) => (
+            <div class="fact">
+              <dt>{f.label}</dt>
+              <dd>
+                {f.href ? (
+                  <a href={f.href} target="_blank" rel="noopener noreferrer">
+                    {f.value} <Icon name="arrow-up-right" />
+                  </a>
+                ) : (
+                  f.value
+                )}
+              </dd>
+            </div>
+          ))
+        }
+      </dl>
+    </aside>
+
+    <div class="about-actions" data-reveal>
+      <a href="/products" class="btn btn-primary">Explore products <Icon name="arrow-right" /></a>
+      <a href={LINKS.discord} class="btn" target="_blank" rel="noopener noreferrer">Say hi on Discord <Icon name="arrow-up-right" /></a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .about-photo {
+    overflow: hidden;
+    margin: clamp(2rem, 5vw, 3rem) 0 0;
+    border-radius: var(--r-xl);
+    aspect-ratio: 16 / 7;
+    box-shadow: inset 0 0 0 1px var(--fill-2);
+  }
+
+  .about-photo :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    /* keep Karim, standing just left of the tree, in frame when the sides crop */
+    object-position: 58% 60%;
+  }
+
+  @media (max-width: 40rem) {
+    .about-photo {
+      aspect-ratio: 4 / 3;
+    }
+  }
+
+  .about {
+    display: grid;
+    grid-template-columns: minmax(0, 46rem) minmax(15rem, 20rem);
+    justify-content: space-between;
+    align-items: start;
+    gap: 2.5rem 4rem;
+  }
+
+  .about .prose h2 {
+    font-size: clamp(2rem, 4.5vw, 2.75rem);
+  }
+
+  /* the key facts, kept in view beside the text */
+  .facts {
+    position: sticky;
+    top: calc(var(--nav-h) + 2rem);
+    padding: 1.5rem;
+    border-radius: var(--r-lg);
+    background: var(--card-bg);
+    box-shadow: inset 0 0 0 1px var(--fill-2);
+  }
+
+  .facts dl {
+    display: grid;
+    gap: 1.25rem;
+    margin: 0;
+  }
+
+  .fact dt {
+    margin-bottom: 0.25rem;
+    color: var(--text-faint);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .fact dd {
+    margin: 0;
+    font-weight: 550;
+  }
+
+  .fact a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+  }
+
+  .about-actions {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  @media (max-width: 56rem) {
+    .about {
+      grid-template-columns: 1fr;
+    }
+
+    .facts {
+      position: static;
+      order: -1;
+    }
+  }
+</style>

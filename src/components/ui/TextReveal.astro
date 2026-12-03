@@ -1,0 +1,80 @@
+---
+/**
+ * Letters rise out of a clipping mask one after another.
+ * Pure CSS, so it plays before any JavaScript loads.
+ */
+interface Props {
+  text: string;
+  class?: string;
+  delay?: number; // ms before the first letter
+  stagger?: number; // ms between letters
+  accent?: string; // characters to tint with the accent gradient
+  solid?: string; // characters to render in plain white, e.g. "."
+}
+
+const { text, class: className, delay = 0, stagger = 35, accent = "", solid = "." } = Astro.props;
+// letters grouped by word, so a line can only break between words; the index keeps the stagger running across words
+let n = 0;
+const words = text.split(" ").map((word) => [...word].map((ch) => ({ ch, i: n++ })));
+---
+
+<span class:list={["reveal", className]} aria-label={text}>
+  {
+    words.map((letters, w) => (
+      <>
+        {w > 0 && " "}
+        <span class="reveal-word" aria-hidden="true">
+          {letters.map(({ ch, i }) => (
+            <span class="reveal-mask">
+              <span class:list={["reveal-char", solid.includes(ch) ? "solid" : accent.includes(ch) ? "accent" : "gradient-text"]} style={`--d: ${delay + i * stagger}ms`}>
+                {ch}
+              </span>
+            </span>
+          ))}
+        </span>
+      </>
+    ))
+  }
+</span>
+
+<style>
+  .reveal {
+    display: inline;
+  }
+
+  .reveal-word {
+    display: inline-block;
+    white-space: nowrap;
+  }
+
+  .reveal-mask {
+    display: inline-block;
+    overflow: clip;
+    overflow-clip-margin: 0.05em;
+    padding-block: 0.08em 0.12em;
+    margin-block: -0.08em -0.12em;
+  }
+
+  .reveal-char {
+    display: inline-block;
+    animation: rise 1100ms var(--ease-out) backwards;
+    animation-delay: var(--d);
+  }
+
+  .solid {
+    color: #fff;
+  }
+
+  /* start far enough down that ascenders (k, i-dot) poking above the tight line box stay hidden too */
+  @keyframes rise {
+    from {
+      transform: translateY(140%);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .reveal-char {
+      animation: none;
+    }
+  }
+</style>

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="#fff" fill-rule="evenodd">
+<!-- a car from the side; the wheels sit in cut-out arches -->
+<defs><mask id="m"><rect width="100" height="100" fill="#fff"/><circle cx="27" cy="66" r="12" fill="#000"/><circle cx="74" cy="66" r="12" fill="#000"/></mask></defs>
+<path mask="url(#m)" d="M6 66V54c0-4 2-7 6-8l14-4 12-12c3-3 6-4 10-4h16c4 0 7 2 9 5l7 11 9 2c5 1 7 5 7 9v13Zm34-32-8 9h17V34Zm14 0v9h18l-6-9Z"/>
+<path d="M27 56.5a9.5 9.5 0 1 0 0 19 9.5 9.5 0 1 0 0-19Zm0 6a3.5 3.5 0 1 1 0 7 3.5 3.5 0 1 1 0-7ZM74 56.5a9.5 9.5 0 1 0 0 19 9.5 9.5 0 1 0 0-19Zm0 6a3.5 3.5 0 1 1 0 7 3.5 3.5 0 1 1 0-7Z"/>
+</svg>

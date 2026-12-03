@@ -1,0 +1,33 @@
+---
+/** The framework's graphic: just the Triton logo, linking to the framework. */
+import type { Product } from "../../lib/products";
+
+interface Props {
+  products: Product[];
+}
+
+const { products } = Astro.props;
+const core = products.find((p) => p.data.kind === "framework");
+---
+
+{
+  core && (
+    <a href={core.href} class="triton-logo" data-reveal aria-label={core.data.title}>
+      <img src="/triton.svg" alt="" width="928" height="879" />
+    </a>
+  )
+}
+
+<style>
+  .triton-logo {
+    display: block;
+    width: min(100%, 28rem);
+    justify-self: center;
+  }
+
+  .triton-logo img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+</style>

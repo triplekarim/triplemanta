@@ -1,0 +1,72 @@
+---
+import Base from "../layouts/Base.astro";
+import Icon from "../components/ui/Icon.astro";
+import TextReveal from "../components/ui/TextReveal.astro";
+---
+
+<Base title="Not found">
+  <section class="lost container">
+    <div class="lost-art" aria-hidden="true"></div>
+    <img src="/manta.svg" alt="" width="90" height="64" class="lost-manta" />
+    <h1><TextReveal text="404" /></h1>
+    <p class="lead">This page swam off somewhere.</p>
+    <a href="/" class="btn btn-primary">Back to the surface <Icon name="arrow-right" /></a>
+  </section>
+</Base>
+
+<style>
+  .lost {
+    position: relative;
+    isolation: isolate;
+    min-height: 90svh;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 1.5rem;
+    text-align: center;
+    padding-top: var(--nav-h);
+  }
+
+  .lost-art {
+    position: absolute;
+    z-index: -1;
+    top: 50%;
+    left: 50%;
+    width: min(34rem, 90vw);
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    border-radius: 50%;
+    box-shadow:
+      0 0 0 4rem rgba(255, 255, 255, 0.012),
+      0 0 0 8rem rgba(255, 255, 255, 0.008);
+    background: radial-gradient(closest-side, rgba(11, 37, 119, 0.2), transparent);
+  }
+
+  .lost-manta {
+    width: auto;
+    height: 4rem;
+    animation: glide 6s ease-in-out infinite;
+  }
+
+  @keyframes glide {
+    50% {
+      transform: translate(6px, -10px) rotate(-6deg);
+    }
+  }
+
+  h1 {
+    font-size: clamp(8rem, 28vw, 14rem);
+    line-height: 0.85;
+  }
+
+  .lead {
+    font-size: clamp(1.05rem, 2.2vw, 1.25rem);
+    color: var(--text-muted);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lost-manta {
+      animation: none;
+    }
+  }
+</style>

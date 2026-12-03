@@ -1,0 +1,204 @@
+---
+/**
+ * Home page hero: one product, with a graphic beside it. Picks the product marked
+ * `spotlight: true` (e.g. a fresh launch), otherwise the framework, which gets the
+ * ecosystem diagram as its graphic.
+ */
+import ProductArt from "../ui/ProductArt.astro";
+import EcosystemMap from "./EcosystemMap.astro";
+import Grainient from "../bits/Grainient.jsx";
+import BuyButton from "../ui/BuyButton.astro";
+import Icon from "../ui/Icon.astro";
+import TextReveal from "../ui/TextReveal.astro";
+import { STATUS_LABEL, type Product } from "../../lib/products";
+
+interface Props {
+  product: Product;
+  products: Product[];
+}
+
+const { product, products } = Astro.props;
+const d = product.data;
+const isFramework = d.kind === "framework";
+---
+
+<section class="spot" style={`--h1:${d.hue[0]};--h2:${d.hue[1]}`}>
+  <div class="spot-bg" aria-hidden="true">
+    {/* dark on the text side (left), the product's colour on the graphic side */}
+    <Grainient
+      client:load
+      colors={["#000000", "#01030a", "#020818", "#04102e", d.hue[0]]}
+      type="linear"
+      angle={100}
+      speed={0.5}
+      flow={0.9}
+      silk={0.3}
+      grainAmount={0.05}
+      grainSize={1.2}
+      saturation={0.9}
+      stir={0.8}
+      clickSwirl={false}
+      dpr={1.5}
+      style={undefined}
+    />
+  </div>
+  <div class="container spot-inner">
+    <div class="spot-copy">
+      <h1><TextReveal text={d.title} /></h1>
+      <p class="spot-tagline" data-reveal>{d.tagline}</p>
+      <p class="spot-summary muted" data-reveal>{d.summary}</p>
+      <div class="spot-actions" data-reveal>
+        <BuyButton product={product} />
+        <a href={product.href} class="btn">Learn more <Icon name="arrow-right" /></a>
+        {product.cta && <span class="spot-price">{product.priceLabel ?? STATUS_LABEL[d.status]}</span>}
+      </div>
+    </div>
+    {
+      isFramework ? (
+        <div class="spot-map">
+          <EcosystemMap products={products} />
+        </div>
+      ) : (
+        <div class="spot-art" data-reveal>
+          <ProductArt product={product} />
+        </div>
+      )
+    }
+  </div>
+</section>
+
+<style>
+  .spot {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    align-items: center;
+    min-height: min(100svh, 52rem);
+    padding-block: calc(var(--nav-h) + clamp(2rem, 6vw, 4rem)) clamp(2rem, 6vw, 4rem);
+  }
+
+  .spot-bg {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    /* shown until WebGL draws, and instead of it where WebGL2 isn't available */
+    background: radial-gradient(55% 65% at 75% 45%, color-mix(in srgb, var(--h1) 28%, transparent), transparent 75%);
+  }
+
+  /* melt into the page below and under the navbar */
+  .spot-bg::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(to bottom, rgba(0, 0, 0, 0.55), transparent 22%),
+      /* long, eased fade into the page: many stops so it never shows a visible edge */
+      linear-gradient(
+        to top,
+        var(--bg) 0%,
+        rgba(0, 0, 0, 0.94) 8%,
+        rgba(0, 0, 0, 0.84) 17%,
+        rgba(0, 0, 0, 0.7) 27%,
+        rgba(0, 0, 0, 0.53) 38%,
+        rgba(0, 0, 0, 0.36) 49%,
+        rgba(0, 0, 0, 0.2) 60%,
+        rgba(0, 0, 0, 0.08) 71%,
+        transparent 82%
+      );
+    pointer-events: none;
+  }
+
+  .spot-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    align-items: center;
+    gap: clamp(2rem, 5vw, 4.5rem);
+  }
+
+  .spot-copy {
+    display: grid;
+    justify-items: start;
+  }
+
+  h1 {
+    font-size: clamp(3rem, 7vw, 5.75rem);
+    line-height: 0.95;
+  }
+
+  .spot-tagline {
+    max-width: 32rem;
+    margin-top: 1.25rem;
+    color: var(--text);
+    font-size: clamp(1.1rem, 1.8vw, 1.3rem);
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  .spot-summary {
+    max-width: 32rem;
+    margin-top: 0.9rem;
+  }
+
+  .spot-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 2rem;
+  }
+
+  .spot-actions :global(.btn) {
+    padding: 1rem 1.6rem;
+    font-size: 1rem;
+  }
+
+  .spot-price {
+    margin-left: 0.25rem;
+    color: var(--text-faint);
+    font-size: 0.9375rem;
+  }
+
+  .spot-art {
+    overflow: hidden;
+    border-radius: var(--r-xl);
+    aspect-ratio: 5 / 4;
+  }
+
+  .spot-art :global(.art) {
+    height: 100%;
+  }
+
+  .spot-map {
+    display: grid;
+    justify-items: center;
+  }
+
+  .spot-tagline {
+    --reveal-i: 1;
+  }
+  .spot-summary {
+    --reveal-i: 2;
+  }
+  .spot-actions {
+    --reveal-i: 3;
+  }
+  .spot-art {
+    --reveal-i: 2;
+  }
+
+  /* stacked: the art stays, just below the text */
+  @media (max-width: 56rem) {
+    .spot {
+      min-height: 0;
+    }
+
+    .spot-inner {
+      grid-template-columns: 1fr;
+    }
+
+    .spot-art {
+      aspect-ratio: 16 / 10;
+    }
+  }
+</style>

@@ -1,0 +1,542 @@
+/* ---------- top bar ---------- */
+.navbar {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 50;
+}
+
+/* Progressive blur: frosted at the top, fading out towards (and a little past) the bar's bottom
+   edge, so there's no hard line. Two layers, a strong one masked off early and a soft one that
+   runs further, read as one smooth falloff. Hidden over the top of the page, fades in on scroll. */
+.navbar::before,
+.navbar::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--dur) var(--ease-out);
+}
+
+.navbar::before {
+  height: calc(100% + 1.5rem);
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.25));
+  backdrop-filter: blur(18px) saturate(130%);
+  -webkit-backdrop-filter: blur(18px) saturate(130%);
+  mask-image: linear-gradient(to bottom, #000 45%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 45%, transparent 100%);
+}
+
+.navbar::after {
+  height: calc(100% + 4.5rem);
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.35), transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  mask-image: linear-gradient(to bottom, #000 40%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 40%, transparent 100%);
+}
+
+.navbar.is-scrolled::before,
+.navbar.is-scrolled::after,
+.navbar.is-open::before {
+  opacity: 1;
+}
+
+/* with the menu open the bar joins the panel below it: solid, no fade */
+.navbar.is-open::before {
+  height: 100%;
+  background: rgba(2, 3, 8, 0.97);
+  mask-image: none;
+  -webkit-mask-image: none;
+}
+
+.navbar.is-open::after {
+  opacity: 0;
+}
+
+.navbar-inner {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  width: min(100% - 2 * var(--gutter), var(--container));
+  height: var(--nav-h);
+  margin-inline: auto;
+}
+
+.navbar-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1;
+}
+
+.navbar-logo:hover {
+  color: #fff;
+}
+
+.navbar-logo {
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+
+.navbar-logo:hover {
+  opacity: 0.75;
+}
+
+.navbar-logo img {
+  width: auto;
+  height: 1.375rem;
+}
+
+.navbar-links ul {
+  display: flex;
+  gap: 0.125rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.navbar-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.55rem 0.95rem;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: none;
+  color: var(--text-muted);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.navbar-link:hover,
+.navbar-link.is-active {
+  color: #fff;
+}
+
+.navbar-label,
+.navbar-caret {
+  position: relative;
+  z-index: 1;
+}
+
+.navbar-caret {
+  width: 0.9rem;
+  height: 0.9rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform var(--dur) var(--ease-spring);
+}
+
+.navbar-link[aria-expanded="true"] .navbar-caret {
+  transform: rotate(180deg);
+}
+
+.navbar-pill {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--r-pill);
+  background: var(--fill-3);
+}
+
+.navbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-left: auto;
+}
+
+.navbar-cta {
+  padding: 0.65rem 1.15rem;
+  font-size: 0.875rem;
+}
+
+.navbar-cta-icon {
+  width: 1em;
+  height: 1em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.btn:hover .navbar-cta-icon {
+  transform: translate(2px, -2px);
+}
+
+/* ---------- products menu ---------- */
+/* nearly opaque: a backdrop-filter nested inside the frosted bar can't blur the page */
+.mm {
+  position: absolute;
+  inset: 100% 0 auto;
+  background: rgba(2, 3, 8, 0.97);
+  box-shadow:
+    0 1px 0 var(--fill-2),
+    0 40px 80px -20px rgba(0, 0, 0, 0.8);
+}
+
+.mm-inner {
+  display: grid;
+  grid-template-columns: minmax(14rem, 0.9fr) 2fr minmax(13rem, 0.9fr);
+  gap: 2.5rem;
+  width: min(100% - 2 * var(--gutter), var(--container));
+  margin-inline: auto;
+  padding-block: 1.75rem 2rem;
+}
+
+.mm-heading {
+  margin-bottom: 0.75rem;
+  color: var(--text-faint);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.mm-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.25rem;
+}
+
+.mm-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.9rem;
+  padding: 0.85rem;
+  border-radius: var(--r-md);
+  color: var(--text);
+  transition: background var(--dur-fast) var(--ease-out);
+}
+
+.mm-item:hover {
+  color: var(--text);
+  background: var(--fill-2);
+}
+
+.mm-item-big {
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.mm-swatch {
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--r-sm);
+  background:
+    radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.12), transparent 50%),
+    linear-gradient(135deg, var(--h1), var(--h2));
+  box-shadow: 0 8px 24px -10px var(--h1);
+  display: grid;
+  place-items: center;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.mm-swatch-icon {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.mm-swatch svg {
+  width: 1.4rem;
+  height: 1.4rem;
+  filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.35));
+}
+
+.mm-item-big .mm-swatch {
+  width: 100%;
+  height: 6rem;
+  border-radius: var(--r-sm);
+}
+
+/* the framework's tile: near-black with only a faint blue cast, so the white logo carries it */
+.mm-swatch-logo {
+  background:
+    radial-gradient(circle at 50% 40%, rgba(20, 45, 110, 0.35), transparent 70%),
+    #020308;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+
+.mm-item-big .mm-swatch-logo img {
+  height: 4.5rem;
+}
+
+.mm-swatch-logo img {
+  width: auto;
+  height: 1.9rem;
+  max-width: 85%;
+  filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.4));
+}
+
+.mm-item-text {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.mm-item-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 600;
+  font-size: 0.9375rem;
+  line-height: 1.3;
+}
+
+.mm-item-tagline {
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+.mm-badge {
+  padding: 0.1rem 0.5rem;
+  border-radius: var(--r-pill);
+  background: var(--fill-3);
+  color: var(--text-muted);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  line-height: 1.6;
+}
+
+.mm-badge-free {
+  background: rgba(106, 165, 184, 0.12);
+  color: var(--tide-400);
+}
+
+.mm-badge-updating {
+  background: rgba(209, 138, 43, 0.12);
+  color: #e0a458;
+}
+
+/* games: a wide card per game, thumbnail on the left */
+.mm-inner-games {
+  grid-template-columns: 2.9fr minmax(13rem, 0.9fr);
+}
+
+.mm-games {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(24rem, 1fr));
+  gap: 0.25rem;
+  margin-inline: -0.85rem;
+}
+
+.mm-game {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.85rem;
+  border-radius: var(--r-md);
+  color: var(--text);
+  transition: background var(--dur-fast) var(--ease-out);
+}
+
+.mm-game:hover {
+  color: var(--text);
+  background: var(--fill-2);
+}
+
+.mm-game img {
+  flex: none;
+  width: 9rem;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: var(--r-sm);
+}
+
+.mm-heading-gap {
+  margin-top: 1.25rem;
+}
+
+.mm-col-side {
+  margin-inline: -0.85rem 0;
+}
+
+.mm-col-side > .mm-heading {
+  padding-left: 0.85rem;
+}
+
+.mm-classics {
+  display: grid;
+  gap: 0.1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mm-classics a {
+  display: block;
+  padding: 0.35rem 0.85rem;
+  border-radius: var(--r-sm);
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
+.mm-classics a:hover {
+  color: #fff;
+  background: var(--fill-2);
+}
+
+.mm-badge-available {
+  background: rgba(53, 80, 160, 0.14);
+  color: var(--accent-300);
+}
+
+.mm-all {
+  display: inline-flex;
+  gap: 0.35rem;
+  margin: 0.75rem 0 0 0.85rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.mm-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: rgba(0, 0, 0, 0.65);
+  /* the page under an open dropdown goes dark and out of focus */
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+/* ---------- mobile ---------- */
+.navbar-burger {
+  display: none;
+  position: relative;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--fill-2);
+  cursor: pointer;
+}
+
+.navbar-burger span {
+  position: absolute;
+  left: 50%;
+  width: 1.1rem;
+  height: 1.5px;
+  border-radius: 1px;
+  background: var(--text);
+  translate: -50% 0;
+  transition:
+    transform var(--dur) var(--ease-spring),
+    top var(--dur) var(--ease-spring);
+}
+
+.navbar-burger span:first-child {
+  top: calc(50% - 4px);
+}
+
+.navbar-burger span:last-child {
+  top: calc(50% + 3px);
+}
+
+.navbar-burger.is-open span:first-child {
+  top: 50%;
+  transform: rotate(45deg);
+}
+
+.navbar-burger.is-open span:last-child {
+  top: 50%;
+  transform: rotate(-45deg);
+}
+
+.sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  overflow-y: auto;
+  padding-top: var(--nav-h);
+  background: rgba(0, 0, 0, 0.92);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+}
+
+.sheet-inner {
+  display: grid;
+  gap: 1.75rem;
+  width: min(100% - 2 * var(--gutter), 34rem);
+  margin-inline: auto;
+  padding-block: 1.5rem 3rem;
+}
+
+.sheet-inner > .mm-heading {
+  margin-bottom: -1.25rem;
+}
+
+.sheet-products {
+  display: grid;
+  gap: 0.25rem;
+  margin-inline: -0.85rem;
+}
+
+.sheet-links {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sheet-links a {
+  display: block;
+  padding-block: 0.3rem;
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: 1.9rem;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1.2;
+}
+
+.sheet-open,
+.sheet-open body {
+  overflow: hidden;
+}
+
+@media (max-width: 56rem) {
+  .navbar-links,
+  .navbar-cta,
+  .mm,
+  .mm-scrim {
+    display: none;
+  }
+
+  .navbar-burger {
+    display: block;
+  }
+}
+
+@media (max-width: 72rem) {
+  .mm-inner {
+    grid-template-columns: 1.6fr 1fr;
+    gap: 1.5rem;
+  }
+
+  .mm-col-feature {
+    display: none;
+  }
+}
+
+@media (max-width: 40rem) {
+  .mm-game img {
+    width: 6rem;
+  }
+}

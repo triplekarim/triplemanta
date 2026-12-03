@@ -1,0 +1,524 @@
+/*
+  Starlight, restyled after Zensical's modern theme: neutral near-black, soft translucent greys, rounded pills
+  with tonal fills instead of outlines, and short eased transitions. Dark only, like the rest of the site.
+  Starlight's own styles sit in cascade layers, so these unlayered rules win without !important.
+*/
+@import "./tokens.css";
+
+/* ---------- colour ---------- */
+:root {
+  --sl-font: "General Sans", system-ui, sans-serif;
+  --sl-font-mono: var(--font-mono);
+
+  /* neutral greys with a faint cool cast, stepped by opacity like Zensical's slate scheme */
+  --dx-hue: 230;
+  --dx-bg: #060607;
+  --dx-fg: hsla(var(--dx-hue), 15%, 90%, 0.86);
+  --dx-fg-light: hsla(var(--dx-hue), 15%, 90%, 0.58);
+  --dx-fg-lighter: hsla(var(--dx-hue), 15%, 90%, 0.34);
+  --dx-fill-1: hsla(var(--dx-hue), 15%, 90%, 0.035);
+  --dx-fill-2: hsla(var(--dx-hue), 15%, 90%, 0.06);
+  --dx-fill-3: hsla(var(--dx-hue), 15%, 90%, 0.1);
+  --dx-line: hsla(var(--dx-hue), 15%, 90%, 0.07);
+  --dx-accent: #b4c0e4;
+  --dx-ease: var(--ease-out);
+  --dx-dur: 200ms;
+
+  --sl-color-accent-low: #0d1630;
+  --sl-color-accent: #3d55a3;
+  --sl-color-accent-high: var(--dx-accent);
+  --sl-color-white: #f4f5f8;
+  --sl-color-gray-1: #dcdee5;
+  --sl-color-gray-2: #b9bcc6;
+  --sl-color-gray-3: #8d919d;
+  --sl-color-gray-4: #5a5e68;
+  --sl-color-gray-5: #24262c;
+  --sl-color-gray-6: #111215;
+  --sl-color-black: var(--dx-bg);
+
+  --sl-color-text: var(--dx-fg);
+  --sl-color-text-accent: var(--dx-accent);
+  --sl-color-bg: var(--dx-bg);
+  --sl-color-bg-nav: rgba(6, 6, 7, 0.72);
+  --sl-color-bg-sidebar: var(--dx-bg);
+  --sl-color-bg-inline-code: var(--dx-fill-2);
+  --sl-color-hairline-light: var(--dx-line);
+  --sl-color-hairline: var(--dx-line);
+  --sl-color-hairline-shade: var(--dx-line);
+  --sl-color-backdrop-overlay: rgba(0, 0, 0, 0.55);
+
+  /* softer aside tints than Starlight's saturated defaults */
+  --sl-color-blue-low: hsla(222, 60%, 55%, 0.1);
+  --sl-color-blue: hsl(222, 70%, 68%);
+  --sl-color-blue-high: hsl(222, 80%, 84%);
+  --sl-color-purple-low: hsla(270, 60%, 60%, 0.1);
+  --sl-color-purple: hsl(270, 65%, 72%);
+  --sl-color-purple-high: hsl(270, 80%, 87%);
+  --sl-color-orange-low: hsla(38, 80%, 55%, 0.1);
+  --sl-color-orange: hsl(38, 85%, 64%);
+  --sl-color-orange-high: hsl(38, 90%, 82%);
+  --sl-color-red-low: hsla(350, 70%, 60%, 0.1);
+  --sl-color-red: hsl(350, 75%, 68%);
+  --sl-color-red-high: hsl(350, 85%, 86%);
+  --sl-color-green-low: hsla(150, 50%, 50%, 0.1);
+  --sl-color-green: hsl(150, 55%, 60%);
+  --sl-color-green-high: hsl(150, 60%, 82%);
+
+  --sl-shadow-lg: 0 1.5rem 4rem rgba(0, 0, 0, 0.6), 0 0 0 1px var(--dx-line);
+
+  /* General Sans reads thin at 400 */
+  font-weight: 500;
+  accent-color: var(--dx-accent);
+}
+
+::selection {
+  background: rgba(130, 150, 220, 0.3);
+}
+
+/* ---------- header ---------- */
+.header {
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  backdrop-filter: blur(16px) saturate(140%);
+}
+
+.site-title img {
+  height: 1.5rem;
+  width: auto;
+}
+
+.site-title {
+  color: var(--sl-color-white);
+  gap: 0.6rem;
+  transition: opacity var(--dx-dur) var(--dx-ease);
+}
+
+.site-title:hover {
+  opacity: 0.8;
+}
+
+/* search: a soft filled pill, like Zensical's */
+site-search button[data-open-modal] {
+  border-radius: var(--r-pill);
+  transition:
+    background-color var(--dx-dur) var(--dx-ease),
+    color var(--dx-dur) var(--dx-ease);
+}
+
+@media (min-width: 50rem) {
+  site-search button[data-open-modal] {
+    border: 0;
+    background-color: var(--dx-fill-2);
+    padding-inline: 1rem 0.5rem;
+    color: var(--dx-fg-light);
+  }
+
+  site-search button[data-open-modal]:hover {
+    background-color: var(--dx-fill-3);
+    color: var(--sl-color-white);
+  }
+}
+
+site-search button > kbd {
+  border-radius: var(--r-pill);
+  background-color: var(--dx-fill-2);
+}
+
+site-search dialog {
+  border: 0;
+  background-color: #0c0d10;
+}
+
+@media (min-width: 50rem) {
+  site-search dialog {
+    border-radius: var(--r-md);
+  }
+
+  site-search dialog[open] {
+    animation: dx-pop 260ms var(--dx-ease);
+  }
+}
+
+site-search dialog[open]::backdrop {
+  animation: dx-fade 260ms var(--dx-ease);
+}
+
+#starlight__search {
+  --pagefind-ui-border: var(--dx-line);
+  --pagefind-ui-border-radius: var(--r-sm);
+  --pagefind-ui-background: var(--dx-fill-1);
+  --pagefind-ui-tag: var(--dx-fill-2);
+}
+
+/* social icons and the mobile menu button */
+.social-icons a,
+.sl-menu-button {
+  border-radius: var(--r-pill);
+  transition:
+    background-color var(--dx-dur) var(--dx-ease),
+    color var(--dx-dur) var(--dx-ease);
+}
+
+.social-icons a {
+  padding: 0.4rem;
+}
+
+.social-icons a:hover {
+  background-color: var(--dx-fill-2);
+}
+
+.sl-menu-button {
+  border: 0;
+  background-color: var(--dx-fill-2);
+  box-shadow: none;
+}
+
+/* ---------- sidebar ---------- */
+.sidebar-content {
+  padding-top: 1.25rem;
+}
+
+.sidebar-content ul a,
+.sidebar-content summary {
+  border-radius: var(--r-xs);
+  transition:
+    background-color var(--dx-dur) var(--dx-ease),
+    color var(--dx-dur) var(--dx-ease);
+}
+
+.sidebar-content ul a {
+  padding-block: 0.4em;
+  color: var(--dx-fg-light);
+}
+
+.sidebar-content ul a:hover,
+.sidebar-content ul a:focus-visible {
+  background-color: var(--dx-fill-1);
+  color: var(--sl-color-white);
+}
+
+/* active page: a tonal pill with accent text instead of a solid block */
+.sidebar-content ul a[aria-current="page"],
+.sidebar-content ul a[aria-current="page"]:hover,
+.sidebar-content ul a[aria-current="page"]:focus {
+  background-color: var(--dx-fill-2);
+  color: var(--sl-color-white);
+  font-weight: 600;
+}
+
+/* nested items: no guide line, just an indent */
+.sidebar-content ul ul li {
+  border-inline-start: 0;
+  margin-inline-start: 0.25rem;
+}
+
+/* group headings read as quiet section labels */
+.sidebar-content summary {
+  padding-block: 0.35em;
+}
+
+.sidebar-content summary:hover {
+  background-color: var(--dx-fill-1);
+}
+
+.sidebar-content summary .large {
+  color: var(--sl-color-white);
+  font-weight: 600;
+}
+
+.sidebar-content summary .caret {
+  color: var(--dx-fg-lighter);
+  transition:
+    transform 250ms var(--dx-ease),
+    color var(--dx-dur) var(--dx-ease);
+}
+
+.sidebar-content summary:hover .caret {
+  color: var(--dx-fg);
+}
+
+/* opening a group slides its items in */
+.sidebar-content details[open] > ul {
+  animation: dx-drop 260ms var(--dx-ease);
+}
+
+/* ---------- table of contents ---------- */
+starlight-toc nav h2,
+mobile-starlight-toc nav summary {
+  color: var(--sl-color-white);
+}
+
+starlight-toc a {
+  color: var(--dx-fg-light);
+  border-radius: var(--r-xs);
+  transition:
+    background-color var(--dx-dur) var(--dx-ease),
+    color var(--dx-dur) var(--dx-ease);
+}
+
+starlight-toc a:hover {
+  background-color: var(--dx-fill-1);
+  color: var(--sl-color-white);
+}
+
+starlight-toc a[aria-current="true"] {
+  color: var(--dx-accent);
+}
+
+mobile-starlight-toc nav {
+  background-color: var(--sl-color-bg-nav);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  backdrop-filter: blur(16px) saturate(140%);
+}
+
+mobile-starlight-toc .toggle {
+  border: 0;
+  border-radius: var(--r-pill);
+  background-color: var(--dx-fill-2);
+}
+
+mobile-starlight-toc .dropdown {
+  border: 0;
+  border-radius: var(--r-sm);
+  background-color: #0c0d10;
+  box-shadow: var(--sl-shadow-lg);
+  overflow: hidden;
+}
+
+/* ---------- content ---------- */
+.sl-markdown-content h1,
+h1#_top {
+  font-family: var(--sl-font);
+  font-weight: 600;
+  font-size: clamp(2.25rem, 5vw, 3rem);
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+}
+
+.sl-markdown-content :is(h2, h3, h4) {
+  letter-spacing: -0.02em;
+}
+
+/* links: accent text with an underline that fades in */
+.sl-markdown-content a:not(:where(.not-content *)) {
+  color: var(--dx-accent);
+  text-decoration-color: transparent;
+  text-underline-offset: 0.2em;
+  transition:
+    color var(--dx-dur) var(--dx-ease),
+    text-decoration-color var(--dx-dur) var(--dx-ease);
+}
+
+.sl-markdown-content a:not(:where(.not-content *)):hover {
+  color: var(--sl-color-white);
+  text-decoration-color: currentColor;
+}
+
+.sl-markdown-content :not(pre) > code {
+  border-radius: 0.35em;
+  padding: 0.15em 0.4em;
+}
+
+.sl-markdown-content hr {
+  border-color: var(--dx-line);
+}
+
+/* tables: rounded, with a filled header row and no inner grid */
+.sl-markdown-content table:not(:where(.not-content *)) {
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 1px solid var(--dx-line);
+  border-radius: var(--r-sm);
+  overflow: hidden;
+}
+
+.sl-markdown-content :is(th, td):not(:where(.not-content *)) {
+  border: 0;
+  border-bottom: 1px solid var(--dx-line);
+}
+
+.sl-markdown-content tr:last-child td:not(:where(.not-content *)) {
+  border-bottom: 0;
+}
+
+.sl-markdown-content th:not(:where(.not-content *)) {
+  background-color: var(--dx-fill-1);
+}
+
+.sl-markdown-content tbody tr:not(:where(.not-content *)) {
+  transition: background-color var(--dx-dur) var(--dx-ease);
+}
+
+.sl-markdown-content tbody tr:not(:where(.not-content *)):hover {
+  background-color: var(--dx-fill-1);
+}
+
+.sl-markdown-content img {
+  border-radius: var(--r-sm);
+}
+
+/* asides: rounded tinted cards with a thin accent edge */
+.starlight-aside {
+  border-inline-start-width: 3px;
+  border-radius: var(--r-sm);
+  padding: 1rem 1.25rem;
+}
+
+.starlight-aside__title {
+  font-size: var(--sl-text-base);
+}
+
+/* cards and link cards: tonal fills instead of outlines, a gentle lift on hover */
+.card,
+.sl-link-card {
+  border: 0;
+  border-radius: var(--r-md);
+  background: var(--dx-fill-1);
+  box-shadow: inset 0 0 0 1px var(--dx-line);
+  transition:
+    background-color var(--dx-dur) var(--dx-ease),
+    box-shadow var(--dx-dur) var(--dx-ease),
+    transform 400ms var(--ease-spring);
+}
+
+.sl-link-card:hover {
+  background: var(--dx-fill-2);
+  box-shadow: inset 0 0 0 1px var(--dx-fill-3);
+  transform: translateY(-2px);
+}
+
+.sl-link-card .icon {
+  transition:
+    color var(--dx-dur) var(--dx-ease),
+    transform 400ms var(--ease-spring);
+}
+
+.sl-link-card:hover .icon {
+  transform: translateX(3px);
+}
+
+/* tabs */
+starlight-tabs [role="tablist"] {
+  border-bottom-color: var(--dx-line);
+}
+
+starlight-tabs [role="tab"] {
+  transition:
+    color var(--dx-dur) var(--dx-ease),
+    border-color var(--dx-dur) var(--dx-ease);
+}
+
+/* badges */
+.sl-badge {
+  border-radius: var(--r-pill);
+}
+
+/* ---------- footer ---------- */
+.pagination-links a {
+  border: 0;
+  border-radius: var(--r-md);
+  background: var(--dx-fill-1);
+  box-shadow: inset 0 0 0 1px var(--dx-line);
+  color: var(--dx-fg-light);
+  transition:
+    background-color var(--dx-dur) var(--dx-ease),
+    box-shadow var(--dx-dur) var(--dx-ease),
+    transform 400ms var(--ease-spring);
+}
+
+.pagination-links a:hover {
+  background: var(--dx-fill-2);
+  box-shadow: inset 0 0 0 1px var(--dx-fill-3);
+  transform: translateY(-2px);
+}
+
+.pagination-links .link-title {
+  font-size: var(--sl-text-xl);
+  font-weight: 600;
+}
+
+/* ---------- page transitions ---------- */
+/* Cross-document view transitions: a soft cross-fade between docs pages, with no client router. Browsers
+   without support just navigate normally. The header and sidebar stay put; only the content fades. */
+@view-transition {
+  navigation: auto;
+}
+
+.header {
+  view-transition-name: dx-header;
+}
+
+.sidebar-pane {
+  view-transition-name: dx-sidebar;
+}
+
+.main-frame {
+  view-transition-name: dx-main;
+}
+
+::view-transition-old(dx-main) {
+  animation: dx-out 140ms ease-in both;
+}
+
+::view-transition-new(dx-main) {
+  animation: dx-in 320ms var(--dx-ease) both;
+}
+
+::view-transition-group(dx-header),
+::view-transition-group(dx-sidebar) {
+  animation: none;
+}
+
+/* the content also eases in on a normal page load */
+.main-frame .content-panel {
+  animation: dx-in 420ms var(--dx-ease) backwards;
+}
+
+.main-frame .content-panel + .content-panel {
+  animation-delay: 60ms;
+}
+
+/* ---------- keyframes ---------- */
+@keyframes dx-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@keyframes dx-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes dx-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes dx-pop {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.98);
+  }
+}
+
+@keyframes dx-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after,
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+    transition-duration: 1ms !important;
+  }
+}

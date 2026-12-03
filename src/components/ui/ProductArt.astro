@@ -1,0 +1,116 @@
+---
+/**
+ * Generated product art: a glow in the product's two colours, faint sonar rings and a line emblem.
+ * Stands in for real renders until a product has a `cover` image.
+ */
+import { Image } from "astro:assets";
+import type { Product } from "../../lib/products";
+import { EMBLEMS } from "../../lib/emblems";
+
+interface Props {
+  product: Product;
+  size?: "sm" | "lg";
+  class?: string;
+}
+
+const { product, size = "lg", class: className } = Astro.props;
+const { hue, icon, cover, title, logo } = product.data;
+const id = `art-${product.id}-${size}`;
+
+---
+
+<div class:list={["art", `art-${size}`, className]} style={`--h1:${hue[0]};--h2:${hue[1]}`}>
+  {
+    cover ? (
+      <Image src={cover} alt={title} widths={[480, 960, 1440]} sizes="(max-width: 56rem) 100vw, 50vw" />
+    ) : (
+      <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs>
+          <radialGradient id={`${id}-glow`} cx="0.5" cy="0.55" r="0.6">
+            <stop offset="0" stop-color={hue[1]} stop-opacity="0.32" />
+            <stop offset="0.5" stop-color={hue[0]} stop-opacity="0.3" />
+            <stop offset="1" stop-color={hue[0]} stop-opacity="0" />
+          </radialGradient>
+          <linearGradient id={`${id}-ring`} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#fff" stop-opacity="0.1" />
+            <stop offset="1" stop-color="#fff" stop-opacity="0" />
+          </linearGradient>
+          {/* user space, not the bounding box: an emblem made only of straight lines has a zero-height box and would vanish */}
+          <linearGradient id={`${id}-emblem`} gradientUnits="userSpaceOnUse" x1="0" y1="2" x2="0" y2="22">
+            <stop offset="0" stop-color="#fff" />
+            <stop offset="1" stop-color={hue[1]} />
+          </linearGradient>
+        </defs>
+        <rect width="400" height="300" fill={`url(#${id}-glow)`} />
+        <g class="art-rings" fill="none" stroke={`url(#${id}-ring)`}>
+          {[50, 85, 120, 155, 190].map((r) => (
+            <circle cx="200" cy="165" r={r} />
+          ))}
+        </g>
+        {logo ? (
+          /* fitted inside the same box the emblem fills, keeping the logo's own proportions */
+          <image class="art-emblem" href={logo} x="120" y="90" width="160" height="150" />
+        ) : (
+        <g
+          class="art-emblem"
+          transform="translate(152 117) scale(4)"
+          fill="none"
+          stroke={`url(#${id}-emblem)`}
+          stroke-width="1.1"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          {EMBLEMS[icon].map((d) => (
+            <path d={d} />
+          ))}
+        </g>
+        )}
+      </svg>
+    )
+  }
+</div>
+
+<style>
+  .art {
+    position: relative;
+    overflow: hidden;
+    border-radius: inherit;
+    background:
+      radial-gradient(120% 80% at 50% 120%, color-mix(in srgb, var(--h1) 25%, transparent), transparent 70%),
+      var(--surface-1);
+  }
+
+  .art :global(svg),
+  .art :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .art-rings {
+    transform-origin: 200px 165px;
+    animation: sonar 9s var(--ease-out) infinite;
+  }
+
+  .art-emblem {
+    filter: drop-shadow(0 0 6px color-mix(in srgb, var(--h2) 60%, transparent));
+  }
+
+  @keyframes sonar {
+    0%,
+    100% {
+      transform: scale(1);
+      opacity: 1;
+    }
+    50% {
+      transform: scale(1.06);
+      opacity: 0.7;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .art-rings {
+      animation: none;
+    }
+  }
+</style>

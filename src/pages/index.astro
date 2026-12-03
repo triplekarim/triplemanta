@@ -1,0 +1,275 @@
+---
+import Base from "../layouts/Base.astro";
+import Spotlight from "../components/sections/Spotlight.astro";
+import Ecosystem from "../components/sections/Ecosystem.astro";
+import ProductFeature from "../components/sections/ProductFeature.astro";
+import GameFeature from "../components/sections/GameFeature.astro";
+import { getCollection } from "astro:content";
+import Icon from "../components/ui/Icon.astro";
+import { getProducts } from "../lib/products";
+import { LINKS } from "../site";
+
+const products = await getProducts();
+const spotlight = products.find((p) => p.data.spotlight) ?? products.find((p) => p.data.kind === "framework") ?? products[0];
+const featured = products.filter((p) => p.data.featured && p !== spotlight);
+// the big sections already cover the featured ones
+const upcoming = products.filter(
+  (p) => p.data.status === "coming-soon" && p.data.kind !== "classic" && p !== spotlight && !p.data.featured && !p.data.hideFromUpcoming,
+);
+const games = (await getCollection("games")).sort((a, b) => a.data.order - b.data.order);
+// the framework hero already shows the ecosystem diagram
+const showEcosystem = spotlight.data.kind !== "framework";
+
+// small white illustrations for the values, drawn in a 200 x 120 box
+const ART = {
+  // a game screen with an avatar on a platform, and a play badge
+  games: `
+    <path d="M48 18h104a10 10 0 0 1 10 10v58a10 10 0 0 1-10 10H48a10 10 0 0 1-10-10V28a10 10 0 0 1 10-10Zm2 8a4 4 0 0 0-4 4v54a4 4 0 0 0 4 4h100a4 4 0 0 0 4-4V30a4 4 0 0 0-4-4Z"/>
+    <path opacity=".35" d="M58 76h48v6H58Z"/>
+    <path d="M74 36h8a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4h-8a4 4 0 0 1-4-4v-6a4 4 0 0 1 4-4ZM68 51h20v13H68Zm-8 0h7v13h-7Zm29 0h7v13h-7Zm-21 14h9.5v11H68Zm10.5 0H88v11h-9.5Z"/>
+    <path d="M128 40a14 14 0 1 1 0 28 14 14 0 1 1 0-28Zm-4 7v14l11-7Z"/>
+    <rect opacity=".5" x="88" y="100" width="24" height="5" rx="2.5"/>`,
+  // sliders at different positions, and a gear
+  custom: `
+    <rect opacity=".3" x="34" y="30" width="96" height="6" rx="3"/><rect x="34" y="30" width="62" height="6" rx="3"/><circle cx="96" cy="33" r="9"/>
+    <rect opacity=".3" x="34" y="57" width="96" height="6" rx="3"/><rect x="34" y="57" width="28" height="6" rx="3"/><circle cx="62" cy="60" r="9"/>
+    <rect opacity=".3" x="34" y="84" width="96" height="6" rx="3"/><rect x="34" y="84" width="80" height="6" rx="3"/><circle cx="114" cy="87" r="9"/>
+    <path d="M160 38l4 0 1.5 6.5 4.5 2 5.5-3.5 3 3-3.5 5.5 2 4.5 6.5 1.5v4l-6.5 1.5-2 4.5 3.5 5.5-3 3-5.5-3.5-4.5 2-1.5 6.5h-4l-1.5-6.5-4.5-2-5.5 3.5-3-3 3.5-5.5-2-4.5-6.5-1.5v-4l6.5-1.5 2-4.5-3.5-5.5 3-3 5.5 3.5 4.5-2Zm2 16a8 8 0 1 0 0 16 8 8 0 1 0 0-16Z"/>`,
+  // a cut gem with sparkles
+  premium: `
+    <path d="M78 26h44l22 24-44 50-44-50Z" opacity=".35"/>
+    <path d="M78 26h44l-8 24H86Zm-22 24h30l14 50Zm58 0h30l-44 50Z"/>
+    <path d="M86 50h28l-14 50Z" opacity=".7"/>
+    <path d="M150 20l3 8 8 3-8 3-3 8-3-8-8-3 8-3Zm-96 54l2.2 5.8 5.8 2.2-5.8 2.2L54 90l-2.2-5.8L46 82l5.8-2.2ZM160 72l1.6 4.4 4.4 1.6-4.4 1.6-1.6 4.4-1.6-4.4-4.4-1.6 4.4-1.6Z"/>`,
+};
+
+const VALUES = [
+  {
+    art: ART.games,
+    title: "Built for our own games",
+    text: "Everything we sell runs in the games we make ourselves. If it isn't good enough for us, it doesn't ship.",
+  },
+  {
+    art: ART.custom,
+    title: "Customise everything",
+    text: "Settings and configuration modules instead of code edits, so updates don't wipe out your changes.",
+  },
+  {
+    art: ART.premium,
+    title: "Premium by default",
+    text: "Polished UI, smooth animations and performance that holds up in a full server.",
+  },
+];
+---
+
+<Base>
+  <Spotlight product={spotlight} products={products} />
+  {showEcosystem && <Ecosystem products={products} />}
+
+  {
+    // the first product, then our games, then the other products, alternating sides
+    [...featured.slice(0, 1), ...games, ...featured.slice(1)].map((item, i) =>
+      item.collection === "games" ? (
+        <GameFeature game={item} flip={i % 2 === 1} />
+      ) : (
+        <ProductFeature product={item} flip={i % 2 === 1} />
+      ),
+    )
+  }
+
+  {
+    upcoming.length > 0 && (
+      <section class="section">
+        <div class="container">
+          <div class="next" data-reveal>
+            <div class="next-head">
+              <h2>What we're building next</h2>
+              <a href={LINKS.discord} class="next-follow" target="_blank" rel="noopener noreferrer">
+                Follow along on Discord <Icon name="arrow-up-right" />
+              </a>
+            </div>
+            <ul class="next-list">
+              {upcoming.map((p) => (
+                <li>
+                  <span class="next-title">{p.data.title}</span>
+                  <span class="next-tagline">{p.data.tagline}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <section class="section">
+    <div class="ambient" style="top: 0; left: 50%; translate: -50% -20%;" aria-hidden="true"></div>
+    <div class="container">
+      <div class="statement" data-reveal>
+        <h2 class="gradient-text">Stop swimming upstream.</h2>
+      </div>
+      <div class="grid-3 values" data-reveal-stagger>
+        {
+          VALUES.map((v) => (
+            <div class="value" data-reveal>
+              <div class="value-art" aria-hidden="true">
+                <svg viewBox="0 0 200 120" fill="#fff" fill-rule="evenodd" set:html={v.art} />
+              </div>
+              <h3>{v.title}</h3>
+              <p class="muted">{v.text}</p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-last">
+    <div class="container community">
+      <div class="community-item" data-reveal>
+        <h2 class="gradient-text">Join our Discord</h2>
+        <p class="muted">Get help with setup, see what we're working on and tell us what to build next.</p>
+        <a href={LINKS.discord} class="btn btn-primary" target="_blank" rel="noopener noreferrer">
+          Join the server <Icon name="arrow-up-right" />
+        </a>
+      </div>
+      <div class="community-item" data-reveal>
+        <h2 class="gradient-text">See it in action</h2>
+        <p class="muted">Our systems power our own Roblox games. Jump in and try them before you buy.</p>
+        <a href={LINKS.roblox} class="btn" target="_blank" rel="noopener noreferrer">
+          Visit our Roblox group <Icon name="arrow-up-right" />
+        </a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+    gap: 1.25rem;
+  }
+
+  /* a compact, text-only list of what's in the works */
+  .next {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .next-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem 1.5rem;
+  }
+
+  .next-head h2 {
+    font-size: clamp(1.5rem, 3vw, 1.875rem);
+  }
+
+  .next-follow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-size: 0.9375rem;
+    font-weight: 500;
+  }
+
+  .next-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+    gap: 0.25rem 1.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .next-list li {
+    display: grid;
+    gap: 0.15rem;
+    padding: 0.75rem 0;
+    box-shadow: 0 -1px 0 var(--fill-2);
+  }
+
+  .next-title {
+    font-weight: 600;
+  }
+
+  .next-tagline {
+    color: var(--text-muted);
+    font-size: 0.875rem;
+    line-height: 1.45;
+  }
+
+  .statement {
+    max-width: 44rem;
+    margin: 0 auto 2.5rem;
+    text-align: center;
+  }
+
+  .statement h2 {
+    font-size: clamp(2.25rem, 5.5vw, 3.5rem);
+  }
+
+  .values {
+    gap: 1.5rem 2.5rem;
+  }
+
+  .value {
+    display: grid;
+    gap: 0.6rem;
+    align-content: start;
+  }
+
+  /* a dark card with a faint blue glow and rings, like the product art */
+  .value-art {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 5 / 3;
+    margin-bottom: 0.6rem;
+    border-radius: var(--r-lg);
+    background:
+      radial-gradient(circle at 50% 50%, transparent 0 22%, rgba(255, 255, 255, 0.025) 22.3% 22.8%, transparent 23% 36%, rgba(255, 255, 255, 0.02) 36.3% 36.8%, transparent 37%),
+      radial-gradient(70% 80% at 50% 55%, rgba(16, 48, 130, 0.35), transparent 75%),
+      var(--surface-1);
+    box-shadow: inset 0 0 0 1px var(--fill-2);
+  }
+
+  .value-art svg {
+    width: 70%;
+    height: auto;
+    filter: drop-shadow(0 0 14px rgba(90, 140, 240, 0.35));
+  }
+
+  .value p {
+    font-size: 0.9375rem;
+  }
+
+  /* the last section sits right above the footer, which brings its own spacing */
+  .section-last {
+    padding-bottom: 0;
+  }
+
+  .community {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    gap: 3rem;
+  }
+
+  .community-item {
+    display: grid;
+    gap: 1rem;
+    align-content: start;
+    justify-items: start;
+  }
+
+  .community-item h2 {
+    font-size: clamp(2rem, 4vw, 2.75rem);
+  }
+
+  .community-item .btn {
+    margin-top: 0.5rem;
+  }
+</style>

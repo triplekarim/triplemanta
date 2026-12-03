@@ -1,0 +1,128 @@
+---
+import { SITE, LINKS } from "../../site";
+
+const year = new Date().getFullYear();
+---
+
+<footer class="footer">
+  <div class="container footer-inner">
+    <div class="footer-brand">
+      <a href="/" class="footer-logo" aria-label="tripleManta home">
+        <img src="/manta.svg" alt="" width="28" height="20" />
+        tripleManta
+      </a>
+      <p class="muted">Roblox systems that work together.</p>
+    </div>
+    <nav class="footer-cols" aria-label="Footer">
+      <div>
+        <p class="footer-heading">Products</p>
+        <ul>
+          <li><a href="/products">All products</a></li>
+          <li><a href="/products/triton-framework">Triton Framework</a></li>
+          <li><a href={LINKS.docs}>Docs</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="footer-heading">Community</p>
+        <ul>
+          <li><a href={LINKS.discord} target="_blank" rel="noopener noreferrer">Discord</a></li>
+          <li><a href="/games">Our games</a></li>
+          <li><a href="/about">About us</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="footer-heading">Legal</p>
+        <ul>
+          <li><a href="/terms">Terms of Service</a></li>
+          <li><a href="/privacy">Privacy</a></li>
+          <li><a href="/imprint">Imprint</a></li>
+        </ul>
+      </div>
+    </nav>
+  </div>
+  <div class="container footer-bottom">
+    <p>© {year} tripleManta · {SITE.business}</p>
+    <p>Roblox is a trademark of Roblox Corporation. Not affiliated with or endorsed by Roblox Corporation.</p>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    margin-top: calc(var(--section-gap) / 2);
+    padding-block: 3.5rem 2rem;
+    box-shadow: 0 -1px 0 var(--fill-2);
+  }
+
+  .footer-inner {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 2.5rem;
+  }
+
+  .footer-brand {
+    display: grid;
+    gap: 0.5rem;
+    align-content: start;
+    font-size: 0.9375rem;
+  }
+
+  .footer-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    color: var(--text);
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    font-weight: 600;
+    letter-spacing: -0.035em;
+    line-height: 1;
+  }
+
+  .footer-logo img {
+    width: auto;
+    height: 1.25rem;
+  }
+
+  .footer-cols {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2.5rem 4rem;
+  }
+
+  .footer-heading {
+    margin-bottom: 0.75rem;
+    color: var(--text-faint);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .footer-cols ul {
+    display: grid;
+    gap: 0.45rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.9375rem;
+  }
+
+  .footer-cols a {
+    color: var(--text-muted);
+  }
+
+  .footer-cols a:hover {
+    color: #fff;
+  }
+
+  .footer-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem 1.5rem;
+    margin-top: 3rem;
+    color: var(--text-faint);
+    font-size: 0.8125rem;
+  }
+</style>

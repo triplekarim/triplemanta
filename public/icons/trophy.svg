@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="#fff" fill-rule="evenodd">
+<!-- a trophy cup -->
+<path d="M28 10h44v24c0 13-10 24-22 24S28 47 28 34Z"/>
+<path d="M28 16H14v8c0 10 7 17 16 18v-7c-5-1-9-5-9-11v-1h7ZM72 16h14v8c0 10-7 17-16 18v-7c5-1 9-5 9-11v-1h-7Z"/>
+<path d="M45 57h10l2 15H43Z"/>
+<rect x="30" y="72" width="40" height="8" rx="3"/><rect x="25" y="82" width="50" height="9" rx="3"/>
+</svg>
