@@ -1,0 +1,372 @@
+---
+/**
+ * Apple-style overview on a product page: a big statement, a row of headline figures, chapters of
+ * feature tiles (a bento grid) and tech specs. Everything comes from the product's frontmatter
+ * (`intro`, `highlights`, `overview`, `specs`); parts without content are left out.
+ */
+import type { Product } from "../../lib/products";
+
+interface Props {
+  product: Product;
+}
+
+const { product } = Astro.props;
+const { intro, highlights, overview, specs, hue } = product.data;
+const pinned = overview.filter((c) => c.pinned);
+const chapters = overview.filter((c) => !c.pinned);
+---
+
+<div class="overview" style={`--h1:${hue[0]};--h2:${hue[1]}`}>
+  {
+    pinned.map((chapter) => (
+      <section class="section chapter">
+        <div class="container">
+          <header class="chapter-head" data-reveal>
+            {chapter.eyebrow && <p class="section-index">{chapter.eyebrow}</p>}
+            <h2 class="chapter-title">{chapter.title}</h2>
+            {chapter.text && <p class="chapter-text muted">{chapter.text}</p>}
+          </header>
+          {chapter.tiles.length > 0 && (
+            <div class="bento" data-reveal-stagger>
+              {chapter.tiles.map((tile) => (
+                <article class:list={["tile", `tile-${tile.size}`, { "tile-badged": tile.badge }]} data-reveal>
+                  {(tile.stat || tile.badge) && (
+                    <div class="tile-top">
+                      {tile.stat && <p class="tile-stat accent">{tile.stat}</p>}
+                      {tile.badge && <span class="tag tile-tag">{tile.badge}</span>}
+                    </div>
+                  )}
+                  <div class="tile-copy">
+                    <h3>{tile.title}</h3>
+                    <p class="muted">{tile.text}</p>
+                    {tile.tags.length > 0 && (
+                      <ul class="tag-list tile-tags">
+                        {tile.tags.map((t) => (
+                          <li class="tag">{t}</li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+    ))
+  }
+
+  {
+    (intro || highlights.length > 0) && (
+      <section class="section statement">
+        <div class="container">
+          {intro && (
+            <div class="statement-copy" data-reveal>
+              <h2 class="statement-title">{intro.title}</h2>
+              {intro.text && <p class="statement-text muted">{intro.text}</p>}
+            </div>
+          )}
+          {highlights.length > 0 && (
+            <dl class="highlights" data-reveal-stagger>
+              {highlights.map((h) => (
+                <div class="highlight" data-reveal>
+                  <dt class="highlight-value accent">{h.value}</dt>
+                  <dd class="highlight-label muted">{h.label}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+        </div>
+      </section>
+    )
+  }
+
+  {
+    chapters.map((chapter) => (
+      <section class="section chapter">
+        <div class="container">
+          <header class="chapter-head" data-reveal>
+            {chapter.eyebrow && <p class="section-index">{chapter.eyebrow}</p>}
+            <h2 class="chapter-title">{chapter.title}</h2>
+            {chapter.text && <p class="chapter-text muted">{chapter.text}</p>}
+          </header>
+          {chapter.tiles.length > 0 && (
+            <div class="bento" data-reveal-stagger>
+              {chapter.tiles.map((tile) => (
+                <article class:list={["tile", `tile-${tile.size}`, { "tile-badged": tile.badge }]} data-reveal>
+                  {(tile.stat || tile.badge) && (
+                    <div class="tile-top">
+                      {tile.stat && <p class="tile-stat accent">{tile.stat}</p>}
+                      {tile.badge && <span class="tag tile-tag">{tile.badge}</span>}
+                    </div>
+                  )}
+                  <div class="tile-copy">
+                    <h3>{tile.title}</h3>
+                    <p class="muted">{tile.text}</p>
+                    {tile.tags.length > 0 && (
+                      <ul class="tag-list tile-tags">
+                        {tile.tags.map((t) => (
+                          <li class="tag">{t}</li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+    ))
+  }
+
+  {
+    specs.length > 0 && (
+      <section class="section specs" id="specs">
+        <div class="container">
+          <header class="chapter-head" data-reveal>
+            <p class="section-index">At a glance</p>
+            <h2 class="chapter-title">Tech specs</h2>
+          </header>
+          <dl class="spec-list" data-reveal>
+            {specs.map((s) => (
+              <div class="spec">
+                <dt>{s.label}</dt>
+                <dd>
+                  <ul>
+                    {s.items.map((item) => (
+                      <li>{item}</li>
+                    ))}
+                  </ul>
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </section>
+    )
+  }
+</div>
+
+<style>
+  /* ---------- statement + headline figures ---------- */
+  .statement-copy {
+    display: grid;
+    justify-items: center;
+    gap: 1.25rem;
+    max-width: 56rem;
+    margin-inline: auto;
+    text-align: center;
+  }
+
+  .statement-title {
+    font-size: clamp(2.25rem, 5.5vw, 4.25rem);
+    letter-spacing: -0.045em;
+  }
+
+  .statement-text {
+    max-width: 40rem;
+    font-size: clamp(1.0625rem, 1.6vw, 1.25rem);
+  }
+
+  .highlights {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+    gap: 2.5rem 2rem;
+    margin: clamp(3rem, 7vw, 5rem) 0 0;
+  }
+
+  .statement-copy + .highlights {
+    padding-top: clamp(2.5rem, 6vw, 4rem);
+    box-shadow: inset 0 1px 0 var(--fill-2);
+  }
+
+  .highlight {
+    display: grid;
+    align-content: start;
+    gap: 0.75rem;
+  }
+
+  .highlight-value {
+    width: fit-content;
+    font-family: var(--font-display);
+    font-size: clamp(2.5rem, 5vw, 3.75rem);
+    font-weight: 600;
+    letter-spacing: -0.045em;
+    line-height: 1;
+  }
+
+  .highlight-label {
+    margin: 0;
+    max-width: 18rem;
+    font-size: 0.9375rem;
+  }
+
+  /* ---------- chapters ---------- */
+  .chapter-head {
+    max-width: 46rem;
+    margin-bottom: clamp(2rem, 5vw, 3rem);
+  }
+
+  .chapter-title {
+    font-size: clamp(2.5rem, 6vw, 4.5rem);
+    letter-spacing: -0.045em;
+  }
+
+  .chapter-text {
+    margin-top: 1.25rem;
+    max-width: 38rem;
+    font-size: clamp(1.0625rem, 1.5vw, 1.1875rem);
+  }
+
+  /* ---------- bento ---------- */
+  .bento {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .tile {
+    --span: 2;
+    grid-column: span var(--span);
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 2rem;
+    min-height: 15rem;
+    padding: clamp(1.5rem, 3vw, 2.25rem);
+    border-radius: var(--r-lg);
+    background: var(--card-bg);
+  }
+
+  /* a faint glow in the product's colours from one corner */
+  .tile::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: radial-gradient(90% 70% at 100% 0%, color-mix(in srgb, var(--h2) 16%, transparent), transparent 70%);
+    pointer-events: none;
+  }
+
+  .tile-half {
+    --span: 3;
+  }
+
+  .tile-two-thirds {
+    --span: 4;
+  }
+
+  .tile-full {
+    --span: 6;
+    min-height: 13rem;
+  }
+
+  .tile-top {
+    display: flex;
+    align-items: start;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .tile-stat {
+    font-family: var(--font-display);
+    font-size: clamp(2.5rem, 4.5vw, 3.75rem);
+    font-weight: 600;
+    letter-spacing: -0.045em;
+    line-height: 1;
+  }
+
+  .tile-tag {
+    margin-left: auto;
+    color: var(--tide-400);
+  }
+
+  .tile-copy {
+    display: grid;
+    gap: 0.6rem;
+    margin-top: auto;
+  }
+
+  .tile-copy p {
+    max-width: 34rem;
+    font-size: 0.9875rem;
+  }
+
+  .tile-half h3,
+  .tile-two-thirds h3,
+  .tile-full h3 {
+    font-size: clamp(1.35rem, 2.4vw, 1.75rem);
+  }
+
+  .tile-tags {
+    margin-top: 0.4rem;
+  }
+
+  .tile-badged {
+    background: var(--fill-1);
+  }
+
+  .tile-badged::before {
+    opacity: 0.4;
+  }
+
+  /* ---------- specs ---------- */
+  .spec-list {
+    margin: 0;
+  }
+
+  .spec {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: 0.5rem 2rem;
+    padding-block: 1.4rem;
+    box-shadow: inset 0 1px 0 var(--fill-2);
+  }
+
+  .spec dt {
+    font-weight: 600;
+  }
+
+  .spec dd {
+    margin: 0;
+  }
+
+  .spec ul {
+    display: grid;
+    gap: 0.3rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    color: var(--text-muted);
+  }
+
+  @media (max-width: 64rem) {
+    .tile,
+    .tile-half {
+      --span: 3;
+    }
+
+    .tile-two-thirds,
+    .tile-full {
+      --span: 6;
+    }
+  }
+
+  @media (max-width: 40rem) {
+    .tile,
+    .tile-half,
+    .tile-two-thirds,
+    .tile-full {
+      --span: 6;
+      min-height: 0;
+    }
+
+    .spec {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -1,7 +1,8 @@
 ---
 title: Triton Framework
 tagline: The free foundation every tripleManta system plugs into.
-summary: "A lightweight game framework that powers and connects your game's systems. Events, stats, player data and a set of built-in modules work out of the box, and every tripleManta system plugs straight in: your weapons know about your NPCs, your menu knows about your stats, and you don't write the glue code."
+summary: "A free framework that connects your game's systems. Drop it into your place and it runs: your modules find and talk to each other on their own, and the networking is fast and protected from the start. Every tripleManta system plugs straight in."
+notice: Triton is in development. Everything shown here may change before release.
 kind: framework
 status: free
 price: Free
@@ -12,16 +13,97 @@ hue: ["#0a1f5c", "#134a5a"]
 featured: true
 order: 1
 features:
-  - title: Server–client events
-    text: A clean event layer so systems talk to each other without spaghetti remotes.
-  - title: Built-in events
-    text: Hook into things like player death from anywhere, without wiring them up yourself.
-  - title: Stats management
-    text: Player data saved through DataStore, with leaderstats support built in.
-  - title: Built-in modules
-    text: Mobile buttons, damage, notifications and TopbarPlus, ready to use.
-  - title: Free module marketplace
-    text: Drop in extra free modules like Ragdoll when you need them.
----
+  - title: Easy setup
+    text: Drop it into your place and press play. No scripts to write.
+  - title: Modules that talk
+    text: Every part of your game can reach every other part, without wiring.
+  - title: Advanced networking
+    text: Compact, protected messages between the server and players.
+  - title: Movement included
+    text: Sprinting and speed limits that work on every device.
 
-Triton is the base layer of the tripleManta ecosystem. It's free, and every other tripleManta system is built to plug straight into it.
+overview:
+  - eyebrow: On the way
+    pinned: true
+    title: What's next.
+    text: Triton is in active development. These are planned, but not finished yet.
+    tiles:
+      - title: Player data and stats
+        text: Saved player data, with leaderstats support.
+        size: half
+        badge: Planned
+      - title: Notifications and top bar
+        text: Built-in notifications and top bar buttons for your systems.
+        size: half
+        badge: Planned
+      - title: Module marketplace
+        text: Free extra modules to drop in when you need them.
+        size: half
+        badge: Planned
+      - title: Crouch and roll
+        text: More ways to move, on top of sprinting.
+        size: half
+        badge: Planned
+
+  - eyebrow: Setup
+    title: Drop it in. Press play.
+    text: You don't need to be a programmer to get started.
+    tiles:
+      - title: Drag and drop
+        text: Put Triton's folders into your place and everything inside loads by itself, in the right order. There's no startup script to write or keep up to date.
+        size: two-thirds
+      - title: Tells you what's wrong
+        text: If a piece is missing, Triton says so in the output and tells you where to look.
+      - title: Add more, the same way
+        text: Installing another tripleManta system works exactly like installing Triton.
+        size: half
+      - title: Settings in one place
+        text: Change how things behave in readable settings files, without touching any code.
+        size: half
+
+  - eyebrow: Communication
+    title: Your systems, talking to each other.
+    text: Triton connects every part of your game, so they work together without glue code.
+    tiles:
+      - title: Everything can reach everything
+        text: Every module gets the rest of the game handed to it. Your weapons know about your NPCs, your menu knows about your weapons, and nobody has to wire them up.
+        size: two-thirds
+      - title: Ready in the right order
+        text: Modules set themselves up first and start once everything is loaded, so nothing runs before what it needs.
+      - title: Every player covered
+        text: Modules can run their own setup for each player who joins, including the ones already in the game.
+        size: full
+
+  - eyebrow: Networking
+    title: Networking that holds up.
+    text: Messages between the server and players are fast, small and hard to abuse.
+    tiles:
+      - title: Packed small
+        text: Messages are packed into compact binary instead of loose tables, so busy games send less data.
+        size: half
+      - title: Protected
+        text: Every message can limit how often a player may send it. Exploiters spamming the server get nowhere.
+        size: half
+      - title: Clearly defined
+        text: Each message is declared once with exactly what it carries, and the server and players share that definition.
+        size: half
+      - title: A fast lane
+        text: Values that change constantly, like where a player aims, can go over unreliable channels, so they never hold up the important messages.
+        size: half
+
+  - eyebrow: Movement
+    title: Ready to run.
+    text: Movement that feels right on every device, included.
+    tiles:
+      - title: Sprint
+        text: Hold to sprint, or tap to keep going until you stop. The view widens as you speed up. Works on keyboard, gamepad and touch.
+      - title: Speed limits
+        text: Any system can slow a player down for a moment, like a heavy weapon spinning up. The slowest limit wins.
+      - title: Strafing that works
+        text: Avatar animation packs often break Roblox's sideways walking animations. Triton fixes them for you.
+
+relations:
+  - product: weapon-system
+    role: Optional
+    text: Adds sci-fi blasters on top of Triton. Every shot travels over Triton's networking, and heavy weapons slow players down through Triton's movement.
+---

@@ -1,0 +1,68 @@
+---
+title: What is Triton?
+description: A short overview of how the Triton Framework is put together.
+sidebar:
+  order: 0
+---
+
+import { Aside } from "@astrojs/starlight/components";
+
+<Aside type="caution" title="Subject to change">
+  Triton is in active development. Everything on this page, including folder names, module names and APIs, may still
+  change before release.
+</Aside>
+
+Triton is the framework underneath every tripleManta system. It loads your game's code, connects the pieces to each
+other and handles the networking between the server and players.
+
+## How it's put together
+
+Triton is a set of folders, one for each side of the game:
+
+| Folder | Runs on | Holds |
+| --- | --- | --- |
+| `TritonServer` | Server | Server services and assets |
+| `TritonClient` | Each player's client | Client services, utilities and interface |
+| `TritonReplicated` | Both | Configuration, events, shared services, utilities and assets |
+
+Each side has a runner that loads every module in its folders on startup. You don't write a bootstrap script or keep a
+list of modules: a ModuleScript placed in the right folder is picked up automatically.
+
+## Modules
+
+A Triton module is a ModuleScript that returns a table. Triton calls two optional functions on it:
+
+- `Init` runs while modules are being loaded. Use it to set up the module's own state.
+- `Start` runs once every module is loaded. This is where modules can safely use each other.
+
+Triton also hands every module the rest of the framework (`m.Services`, `m.Utils`, `m.Shared` and so on), so modules
+reach each other without `require` paths. A service with a `SetupPlayer` function gets it called for every player, now
+and later.
+
+```luau title="ServerStorage/TritonServer/Services/Example"
+local m = {}
+
+function m:Init()
+	-- this module's own setup: other modules may not be loaded yet
+end
+
+function m:Start()
+	-- every module is loaded: use the others, e.g. m.Shared.Configuration
+end
+
+function m.SetupPlayer(player)
+	-- runs for every player in the game, now and later
+end
+
+return m
+```
+
+## Configuration
+
+Settings live in plain Luau modules under `TritonReplicated/Configuration`, so you can tune them without touching any
+code. Systems built on Triton, such as the Weapon System, keep their settings there too.
+
+## Next steps
+
+- [Install Triton](/docs/triton/getting-started) in your place.
+- See what's included on the [product page](/products/triton-framework).

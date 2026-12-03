@@ -1,0 +1,145 @@
+---
+/**
+ * How other products relate to this one (frontmatter `relations`): one row per product with its role
+ * ("Required", "Optional", ...) and what it does for this product. Replaces "Works great with".
+ */
+import ProductArt from "../ui/ProductArt.astro";
+import Icon from "../ui/Icon.astro";
+import type { Product } from "../../lib/products";
+
+interface Props {
+  product: Product;
+  relations: { product: Product; role: string; text: string }[];
+}
+
+const { relations } = Astro.props;
+---
+
+<section class="section">
+  <div class="container">
+    <header class="rel-head" data-reveal>
+      <p class="section-index">Ecosystem</p>
+      <h2 class="rel-title">How it fits together.</h2>
+      <p class="muted rel-text">What it works with, and what each part does.</p>
+    </header>
+    <ul class="rel-list" data-reveal-stagger>
+      {
+        relations.map((r) => (
+          <li data-reveal>
+            <a href={r.product.href} class="rel card lift">
+              <ProductArt product={r.product} size="sm" class="rel-art" />
+              <div class="rel-copy">
+                <div class="rel-name">
+                  <h3>{r.product.data.title}</h3>
+                  <span class:list={["rel-role", { "is-required": r.role.toLowerCase() === "required" }]}>{r.role}</span>
+                </div>
+                <p class="muted">{r.text}</p>
+              </div>
+              <Icon name="arrow-right" class="rel-arrow" />
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .rel-head {
+    max-width: 46rem;
+    margin-bottom: clamp(2rem, 5vw, 3rem);
+  }
+
+  .rel-title {
+    font-size: clamp(2.5rem, 6vw, 4.5rem);
+    letter-spacing: -0.045em;
+  }
+
+  .rel-text {
+    margin-top: 1.25rem;
+    font-size: clamp(1.0625rem, 1.5vw, 1.1875rem);
+  }
+
+  .rel-list {
+    display: grid;
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .rel {
+    display: grid;
+    grid-template-columns: 7.5rem minmax(0, 1fr) auto;
+    align-items: center;
+    gap: clamp(1rem, 3vw, 2rem);
+    padding: 1rem clamp(1rem, 3vw, 2rem) 1rem 1rem;
+    color: var(--text);
+  }
+
+  .rel:hover {
+    color: var(--text);
+  }
+
+  .rel :global(.rel-art) {
+    aspect-ratio: 1;
+    border-radius: var(--r-md);
+  }
+
+  .rel-copy {
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .rel-name {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+  }
+
+  .rel-name h3 {
+    font-size: clamp(1.25rem, 2.2vw, 1.5rem);
+  }
+
+  .rel-copy p {
+    max-width: 44rem;
+    font-size: 0.9875rem;
+  }
+
+  .rel-role {
+    padding: 0.2rem 0.65rem;
+    border-radius: var(--r-pill);
+    background: var(--fill-3);
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    font-weight: 500;
+  }
+
+  .rel-role.is-required {
+    background: rgba(106, 165, 184, 0.12);
+    color: var(--tide-400);
+  }
+
+  .rel :global(.rel-arrow) {
+    color: var(--text-faint);
+    transition:
+      transform var(--dur) var(--ease-spring),
+      color var(--dur-fast) var(--ease-out);
+  }
+
+  .rel:hover :global(.rel-arrow) {
+    color: var(--text);
+    transform: translateX(3px);
+  }
+
+  @media (max-width: 40rem) {
+    .rel {
+      grid-template-columns: 4.5rem minmax(0, 1fr);
+    }
+
+    .rel :global(.rel-arrow) {
+      display: none;
+    }
+  }
+</style>

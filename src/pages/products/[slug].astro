@@ -6,11 +6,14 @@ import BuyButton from "../../components/ui/BuyButton.astro";
 import ProductCard from "../../components/ui/ProductCard.astro";
 import Icon from "../../components/ui/Icon.astro";
 import TextReveal from "../../components/ui/TextReveal.astro";
+import ProductOverview from "../../components/sections/ProductOverview.astro";
+import ProductRelations from "../../components/sections/ProductRelations.astro";
 import { getProducts, isEcosystem, KIND_LABEL, STATUS_LABEL, type Product } from "../../lib/products";
 import "../../styles/prose.css";
 
 export async function getStaticPaths() {
   const products = await getProducts();
+  const byId = new Map(products.map((p) => [p.id, p]));
   return products.map((product) => ({
     params: { slug: product.id },
     // suggest other products of the same family: systems with systems, classics with classics
@@ -22,6 +25,10 @@ export async function getStaticPaths() {
           (p) => p.id !== product.id && p.data.status !== "coming-soon" && (p.data.kind === "classic") === (product.data.kind === "classic"),
         )
         .slice(0, 3),
+      relations: product.data.relations.flatMap((r) => {
+        const related = byId.get(r.product.id);
+        return related && related.data.status !== "coming-soon" ? [{ product: related, role: r.role, text: r.text }] : [];
+      }),
     },
   }));
 }
@@ -29,12 +36,15 @@ export async function getStaticPaths() {
 interface Props {
   product: Product;
   others: Product[];
+  relations: { product: Product; role: string; text: string }[];
 }
 
-const { product, others } = Astro.props;
+const { product, others, relations } = Astro.props;
 const d = product.data;
 const { Content } = await render(product);
 const builtOnTriton = isEcosystem(product);
+// the Apple-style overview replaces the plain feature grid
+const hasOverview = Boolean(d.intro) || d.highlights.length > 0 || d.overview.length > 0 || d.specs.length > 0;
 ---
 
 <Base title={d.title} description={d.summary}>
@@ -54,6 +64,7 @@ const builtOnTriton = isEcosystem(product);
           {d.docs && <a href={d.docs} class="btn">Documentation</a>}
           {product.cta && <span class="phero-price">{product.priceLabel ?? STATUS_LABEL[d.status]}</span>}
         </div>
+        {d.notice && <p class="phero-notice" data-reveal>{d.notice}</p>}
       </div>
       <div class="phero-art-wrap" data-reveal>
         <ProductArt product={product} class="phero-art" />
@@ -61,8 +72,10 @@ const builtOnTriton = isEcosystem(product);
     </div>
   </section>
 
+  {hasOverview && <ProductOverview product={product} />}
+
   {
-    d.features.length > 0 && (
+    !hasOverview && d.features.length > 0 && (
       <section class="section">
         <div class="container">
           <h2 class="gradient-text section-title" data-reveal>
@@ -85,8 +98,10 @@ const builtOnTriton = isEcosystem(product);
     <Content />
   </section>
 
+  {relations.length > 0 && <ProductRelations product={product} relations={relations} />}
+
   {
-    others.length > 0 && (
+    relations.length === 0 && others.length > 0 && (
       <section class="section">
         <div class="container">
           <h2 class="gradient-text section-title" data-reveal>
@@ -168,6 +183,25 @@ const builtOnTriton = isEcosystem(product);
   .phero-price {
     color: var(--text-muted);
     font-weight: 500;
+  }
+
+  .phero-notice {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-top: 0.25rem;
+    color: var(--text-faint);
+    font-size: 0.875rem;
+  }
+
+  .phero-notice::before {
+    content: "";
+    flex: none;
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 50%;
+    background: var(--tide-400);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--tide-400) 18%, transparent);
   }
 
   .phero-art-wrap {

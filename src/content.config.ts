@@ -1,4 +1,4 @@
-import { defineCollection } from "astro:content";
+import { defineCollection, reference } from "astro:content";
 import { z } from "astro/zod";
 import { glob } from "astro/loaders";
 import { docsLoader } from "@astrojs/starlight/loaders";
@@ -17,8 +17,54 @@ const products = defineCollection({
       kind: z.enum(["framework", "system", "companion", "classic"]),
       // updating: on sale, with a bigger update on the way
       status: z.enum(["free", "available", "updating", "coming-soon"]),
-      // headline features, shown as a list on the product page and home section
+      // headline features: the first four are the home section's checklist; the product page shows them
+      // as a grid only when there is no `overview`
       features: z.array(z.object({ title: z.string(), text: z.string() })).default([]),
+      // a short line under the product page's buttons, e.g. "In development: details may change"
+      notice: z.string().optional(),
+      // Apple-style product page overview (src/components/sections/ProductOverview.astro):
+      // one big statement, a row of headline figures, chapters of feature tiles, then tech specs
+      intro: z.object({ title: z.string(), text: z.string().optional() }).optional(),
+      highlights: z.array(z.object({ value: z.string(), label: z.string() })).default([]),
+      overview: z
+        .array(
+          z.object({
+            eyebrow: z.string().optional(),
+            // shown first, above the intro and highlights (e.g. what's in development)
+            pinned: z.boolean().default(false),
+            title: z.string(),
+            text: z.string().optional(),
+            tiles: z
+              .array(
+                z.object({
+                  title: z.string(),
+                  text: z.string(),
+                  // a big figure above the title, e.g. "400 ms"
+                  stat: z.string().optional(),
+                  // share of the row's width on wide screens
+                  size: z.enum(["third", "half", "two-thirds", "full"]).default("third"),
+                  // a small label in the corner, e.g. "Planned" or "In development" (the tile is dimmed)
+                  badge: z.string().optional(),
+                  tags: z.array(z.string()).default([]),
+                }),
+              )
+              .default([]),
+          }),
+        )
+        .default([]),
+      specs: z.array(z.object({ label: z.string(), items: z.array(z.string()) })).default([]),
+      // how other products relate to this one, shown on the product page instead of "Works great with";
+      // relations to coming-soon products stay hidden until they're released
+      relations: z
+        .array(
+          z.object({
+            product: reference("products"),
+            // e.g. "Required" or "Optional"
+            role: z.string(),
+            text: z.string(),
+          }),
+        )
+        .default([]),
       // Polar product id: its live price is fetched at build time (see src/lib/polar.ts)
       polarProductId: z.string().optional(),
       // Polar checkout link (https://buy.polar.sh/polar_cl_...): opens as an overlay on the site
