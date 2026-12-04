@@ -5,7 +5,8 @@ summary: Blasters with visible bolts, swappable modes and real holsters. Shots f
 notice: This version is currently under active development. Everything shown here is subject to change before release.
 kind: system
 status: available
-storeUrl: https://triplemanta.lemonsqueezy.com/
+polarProductId: ccf5361c-c761-45d1-834c-5661de5be920
+checkoutUrl: https://buy.polar.sh/polar_cl_bxDo0yGJgXIp4aBjdW8Qhe6NDl2UuTAAJhEjf2L5INO
 icon: blaster
 logo: /icons/blaster.svg
 hue: ["#0a1f5c", "#1f4fa8"]

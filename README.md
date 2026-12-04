@@ -34,7 +34,9 @@ npm run lint
 
 Each product's frontmatter decides its button:
 
-- `checkoutUrl`: a Polar checkout link (`https://buy.polar.sh/polar_cl_…`). It opens as an overlay on the site.
+- `checkoutUrl`: a Polar checkout link (`https://buy.polar.sh/polar_cl_…`). It opens as an overlay on the site, but
+  only on hosts listed under Settings → Embedding in Polar (add `https://triplemanta.com` and, for local
+  development, `http://localhost:4321`). Anywhere else, the button falls back to opening Polar's checkout page.
 - `storeUrl`: an external store page, used when there's no checkout link.
 - `docs`: used for free products with neither.
 - `status: coming-soon`: no button.
