@@ -48,8 +48,20 @@ const isFramework = d.kind === "framework";
       <p class="spot-tagline" data-reveal>{d.tagline}</p>
       <p class="spot-summary muted" data-reveal>{d.summary}</p>
       <div class="spot-actions" data-reveal>
-        <BuyButton product={product} />
-        <a href={product.href} class="btn">Learn more <Icon name="arrow-right" /></a>
+        {
+          // paid products lead with "Learn more": nobody buys a $50 system without reading about it first
+          product.isFree ? (
+            <>
+              <BuyButton product={product} />
+              <a href={product.href} class="btn">Learn more <Icon name="arrow-right" /></a>
+            </>
+          ) : (
+            <>
+              <a href={product.href} class="btn btn-primary">Learn more <Icon name="arrow-right" /></a>
+              <BuyButton product={product} secondary />
+            </>
+          )
+        }
         {product.cta && <span class="spot-price">{product.priceLabel ?? STATUS_LABEL[d.status]}</span>}
       </div>
     </div>
@@ -199,6 +211,18 @@ const isFramework = d.kind === "framework";
 
     .spot-art {
       aspect-ratio: 16 / 10;
+    }
+
+    /* the frameless Triton logo reads as a brand mark above the title, not as a picture below the text */
+    .spot-map {
+      order: -1;
+      justify-items: start;
+    }
+
+    .spot-map :global(.triton-logo) {
+      justify-self: start;
+      width: clamp(5.5rem, 26vw, 8rem);
+      margin-bottom: -0.5rem;
     }
   }
 </style>

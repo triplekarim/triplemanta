@@ -35,8 +35,20 @@ const d = product.data;
           )
         }
         <div class="feature-actions">
-          <BuyButton product={product} />
-          <a href={product.href} class="btn">Learn more <Icon name="arrow-right" /></a>
+          {
+            // paid products lead with "Learn more": nobody buys a $50 system without reading about it first
+            product.isFree ? (
+              <>
+                <BuyButton product={product} />
+                <a href={product.href} class="btn">Learn more <Icon name="arrow-right" /></a>
+              </>
+            ) : (
+              <>
+                <a href={product.href} class="btn btn-primary">Learn more <Icon name="arrow-right" /></a>
+                <BuyButton product={product} secondary />
+              </>
+            )
+          }
           {product.cta && <span class="feature-price">{product.priceLabel ?? STATUS_LABEL[d.status]}</span>}
         </div>
       </div>

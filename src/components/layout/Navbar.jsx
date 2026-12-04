@@ -44,7 +44,8 @@ function ProductLink({ product, big = false, onNavigate }) {
       <span className="mm-item-text">
         <span className="mm-item-title">
           {product.title}
-          <span className={`mm-badge mm-badge-${product.status}`}>{STATUS[product.status]}</span>
+          {/* "Available" is the norm now, so only the exceptions get a badge */}
+          {product.status !== "available" && <span className={`mm-badge mm-badge-${product.status}`}>{STATUS[product.status]}</span>}
         </span>
         <span className="mm-item-tagline">{product.tagline}</span>
       </span>
@@ -407,7 +408,7 @@ export default function Navbar({ products, games = [], links, initialPath = "/" 
                   </motion.li>
                 ))}
               </ul>
-              <a className="btn btn-primary" href={links.discord} target="_blank" rel="noopener noreferrer">
+              <a className="btn" href={links.discord} target="_blank" rel="noopener noreferrer">
                 Join our Discord
                 <ArrowUpRight />
               </a>

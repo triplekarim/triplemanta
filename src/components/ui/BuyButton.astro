@@ -6,9 +6,11 @@ import { STATUS_LABEL, type Product } from "../../lib/products";
 interface Props {
   product: Product;
   class?: string;
+  /** a plain button instead of the primary one, e.g. next to a primary "Learn more" */
+  secondary?: boolean;
 }
 
-const { product, class: className } = Astro.props;
+const { product, class: className, secondary = false } = Astro.props;
 const { cta } = product;
 ---
 
@@ -16,7 +18,7 @@ const { cta } = product;
   cta ? (
     <a
       href={cta.href}
-      class:list={["btn btn-primary", className]}
+      class:list={["btn", { "btn-primary": !secondary }, className]}
       data-polar-checkout={cta.overlay ? "" : undefined}
       {...(cta.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
     >

@@ -28,7 +28,7 @@ type PolarProduct = {
 let cache: Promise<Map<string, string>> | undefined;
 
 function formatPrice(price: PolarPrice): string | undefined {
-  if (price.amount_type === "free") return "Free";
+  if (price.amount_type === "free" || (price.amount_type === "fixed" && price.price_amount === 0)) return "Free";
   if (price.amount_type === "custom") return "Pay what you want";
   if (price.amount_type === "fixed" && price.price_amount != null) {
     return new Intl.NumberFormat("en-US", {
