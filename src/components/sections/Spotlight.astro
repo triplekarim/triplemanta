@@ -28,13 +28,16 @@ const isFramework = d.kind === "framework";
     <div class="spot-grain"></div>
   </div>
   <script is:inline>
-    // the background fades in on the first visit of a session only, not on every return to the home page
+    // the background fades in on every visit. A page restored from the back/forward cache keeps its finished
+    // animation, so it is restarted there too.
     (() => {
       const bg = document.currentScript.previousElementSibling;
-      try {
-        if (sessionStorage.getItem("tm-hero-seen")) bg.classList.add("is-seen");
-        else sessionStorage.setItem("tm-hero-seen", "1");
-      } catch {}
+      addEventListener("pageshow", (e) => {
+        if (!e.persisted) return;
+        bg.style.animation = "none";
+        void bg.offsetWidth;
+        bg.style.animation = "";
+      });
     })();
   </script>
   <div class="container spot-inner">
@@ -89,12 +92,9 @@ const isFramework = d.kind === "framework";
     inset: 0;
     z-index: -1;
     overflow: hidden;
-    background: linear-gradient(100deg, #000 0%, #01030a 25%, #020818 50%, #04102e 75%, var(--h1) 100%);
-    animation: spot-in 1.8s cubic-bezier(0.33, 1, 0.68, 1) 0.1s both;
-  }
-
-  .spot-bg.is-seen {
-    animation: none;
+    /* the left third is the page's own black, so the copy side meets the rest of the site with no seam */
+    background: linear-gradient(100deg, var(--bg) 0%, var(--bg) 33%, #01030a 45%, #020818 62%, #04102e 80%, var(--h1) 100%);
+    animation: spot-in 2.5s cubic-bezier(0.33, 1, 0.68, 1) 0.15s both;
   }
 
   /* a soft light in the top corner of the colour side, drifting slowly. Only its transform moves, which the browser
@@ -118,6 +118,8 @@ const isFramework = d.kind === "framework";
     inset: 0;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
     opacity: 0.045;
+    /* kept off the black third, where it would lift the black to a faint grey */
+    mask-image: linear-gradient(100deg, transparent 33%, #000 50%);
   }
 
   @keyframes spot-in {

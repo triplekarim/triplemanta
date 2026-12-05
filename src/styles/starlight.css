@@ -877,9 +877,12 @@ h1#_top {
   overflow: hidden;
 }
 
+/* Starlight zeroes the outer cells' side padding for its open tables; ours sit in a filled box, so every cell
+   keeps its padding and the text clears the box's edges */
 .sl-markdown-content :is(th, td):not(:where(.not-content *)) {
   border: 0;
   border-bottom: 1px solid var(--dx-line);
+  padding: 0.6rem 1rem;
 }
 
 .sl-markdown-content tr:last-child td:not(:where(.not-content *)) {
