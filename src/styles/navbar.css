@@ -68,9 +68,16 @@
   }
 }
 
-/* Progressive blur: frosted at the top, fading out towards (and a little past) the bar's bottom
-   edge, so there's no hard line. Two layers, a strong one masked off early and a soft one that
-   runs further, read as one smooth falloff. Hidden over the top of the page, fades in on scroll. */
+/* Progressive blur: frosted at the top, fading out well past the bar's bottom edge along an eased curve, so there's
+   no line where it stops. Two layers, a strong one that fades early and a soft one that runs further, read as one
+   smooth falloff. Hidden over the top of the page; on scroll the frost fades in quickly, and its darkening follows
+   slowly (--nav-tint), so the page's colour dims gradually rather than at once. */
+@property --nav-tint {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
 .navbar::before,
 .navbar::after {
   content: "";
@@ -79,29 +86,77 @@
   z-index: -1;
   pointer-events: none;
   opacity: 0;
-  transition: opacity var(--dur) var(--ease-out);
+  --nav-tint: 0;
+  transition:
+    opacity var(--dur) var(--ease-out),
+    --nav-tint 1.5s cubic-bezier(0.33, 1, 0.68, 1);
 }
 
 .navbar::before {
-  height: calc(100% + 1.5rem);
-  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.25));
+  height: calc(100% + 2.5rem);
+  background: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, calc(0.6 * var(--nav-tint))),
+    rgba(0, 0, 0, calc(0.25 * var(--nav-tint)))
+  );
   backdrop-filter: blur(18px) saturate(130%);
-  mask-image: linear-gradient(to bottom, #000 45%, transparent 100%);
-  -webkit-mask-image: linear-gradient(to bottom, #000 45%, transparent 100%);
+  mask-image: linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 35%,
+    rgba(0, 0, 0, 0.85) 48%,
+    rgba(0, 0, 0, 0.6) 62%,
+    rgba(0, 0, 0, 0.32) 76%,
+    rgba(0, 0, 0, 0.1) 90%,
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 35%,
+    rgba(0, 0, 0, 0.85) 48%,
+    rgba(0, 0, 0, 0.6) 62%,
+    rgba(0, 0, 0, 0.32) 76%,
+    rgba(0, 0, 0, 0.1) 90%,
+    transparent 100%
+  );
 }
 
 .navbar::after {
-  height: calc(100% + 4.5rem);
-  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.35), transparent);
+  height: calc(100% + 6rem);
+  background: linear-gradient(to bottom, rgba(0, 0, 0, calc(0.35 * var(--nav-tint))), transparent);
   backdrop-filter: blur(8px);
-  mask-image: linear-gradient(to bottom, #000 40%, transparent 100%);
-  -webkit-mask-image: linear-gradient(to bottom, #000 40%, transparent 100%);
+  mask-image: linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 25%,
+    rgba(0, 0, 0, 0.8) 40%,
+    rgba(0, 0, 0, 0.52) 56%,
+    rgba(0, 0, 0, 0.26) 72%,
+    rgba(0, 0, 0, 0.08) 88%,
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 25%,
+    rgba(0, 0, 0, 0.8) 40%,
+    rgba(0, 0, 0, 0.52) 56%,
+    rgba(0, 0, 0, 0.26) 72%,
+    rgba(0, 0, 0, 0.08) 88%,
+    transparent 100%
+  );
 }
 
 .navbar.is-scrolled::before,
 .navbar.is-scrolled::after,
 .navbar.is-open::before {
   opacity: 1;
+  --nav-tint: 1;
+}
+
+.navbar.is-open::after {
+  opacity: 0;
 }
 
 /* with the menu open the bar joins the panel below it: the same solid black, no fade or frosting */
@@ -111,10 +166,6 @@
   backdrop-filter: none;
   mask-image: none;
   -webkit-mask-image: none;
-}
-
-.navbar.is-open::after {
-  opacity: 0;
 }
 
 .navbar-inner {
