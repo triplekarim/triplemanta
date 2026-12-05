@@ -208,7 +208,6 @@ button {
   background: var(--card-bg);
   border-radius: var(--r-lg);
   isolation: isolate;
-  backdrop-filter: var(--glass-blur);
 }
 
 .glass {
@@ -265,7 +264,6 @@ button {
   font-size: 0.9375rem;
   line-height: 1;
   cursor: pointer;
-  backdrop-filter: var(--glass-blur);
   transition:
     transform var(--dur) var(--ease-spring),
     background var(--dur-fast) var(--ease-out),

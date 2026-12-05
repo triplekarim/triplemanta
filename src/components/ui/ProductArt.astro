@@ -42,11 +42,25 @@ const id = `art-${product.id}-${size}`;
           </linearGradient>
         </defs>
         <rect width="400" height="300" fill={`url(#${id}-glow)`} />
-        <g class="art-rings" fill="none" stroke={`url(#${id}-ring)`}>
+      </svg>
+    )
+  }
+  {
+    !cover && (
+      /* the rings get an <svg> of their own: the browser can animate a whole element on the GPU, but an animated
+         group inside an SVG repaints the art on every frame */
+      <svg class="art-layer art-rings" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <g fill="none" stroke={`url(#${id}-ring)`}>
           {[50, 85, 120, 155, 190].map((r) => (
             <circle cx="200" cy="150" r={r} />
           ))}
         </g>
+      </svg>
+    )
+  }
+  {
+    !cover && (
+      <svg class="art-layer" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
         {logo ? (
           /* as tall as the emblem's box, but wider: square logos fill its height, wide ones (e.g. the playerlist) get the extra width */
           <image class="art-emblem" href={logo} x="75" y="75" width="250" height="150" />
@@ -87,8 +101,15 @@ const id = `art-${product.id}-${size}`;
     object-fit: cover;
   }
 
+  /* the rings and the emblem lie over the glow, at its size (the glow's <svg> gives the art its shape) */
+  .art-layer {
+    position: absolute;
+    inset: 0;
+  }
+
+  /* the element's centre is the art's (200, 150): the viewBox is centred in it */
   .art-rings {
-    transform-origin: 200px 150px;
+    transform-origin: 50% 50%;
     /* a gentler ease-out than the site-wide one, so each half of the pulse starts less abruptly */
     animation: sonar 9s cubic-bezier(0.33, 1, 0.68, 1) infinite;
   }

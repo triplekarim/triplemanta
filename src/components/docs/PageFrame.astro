@@ -18,9 +18,14 @@ import SiteFooter from "../layout/Footer.astro";
   if (footer) {
     const root = document.documentElement;
     let queued = false;
+    let last = -1;
+    // written only when it changes: it's set on <html>, so every write restyles the whole page, and it's 0 until
+    // the footer comes into view
     const update = () => {
       queued = false;
-      const overlap = Math.max(0, window.innerHeight - footer.getBoundingClientRect().top);
+      const overlap = Math.round(Math.max(0, window.innerHeight - footer.getBoundingClientRect().top));
+      if (overlap === last) return;
+      last = overlap;
       root.style.setProperty("--dx-footer-overlap", `${overlap}px`);
     };
     const queue = () => {

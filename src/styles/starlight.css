@@ -481,7 +481,6 @@ html:not([data-has-sidebar]) body {
   font-weight: 500;
   line-height: 1;
   cursor: pointer;
-  backdrop-filter: var(--glass-blur);
   transition:
     transform var(--dur) var(--ease-spring),
     background var(--dur-fast) var(--ease-out);

@@ -6,7 +6,6 @@
  */
 import ProductArt from "../ui/ProductArt.astro";
 import EcosystemMap from "./EcosystemMap.astro";
-import Grainient from "../bits/Grainient.jsx";
 import BuyButton from "../ui/BuyButton.astro";
 import Icon from "../ui/Icon.astro";
 import TextReveal from "../ui/TextReveal.astro";
@@ -23,25 +22,21 @@ const isFramework = d.kind === "framework";
 ---
 
 <section class="spot" style={`--h1:${d.hue[0]};--h2:${d.hue[1]}`}>
+  {/* dark on the text side (left), the product's colour on the graphic side, with a slowly drifting light and grain */}
   <div class="spot-bg" aria-hidden="true">
-    {/* dark on the text side (left), the product's colour on the graphic side */}
-    <Grainient
-      client:load
-      colors={["#000000", "#01030a", "#020818", "#04102e", d.hue[0]]}
-      type="linear"
-      angle={100}
-      speed={0.5}
-      flow={0.9}
-      silk={0.3}
-      grainAmount={0.05}
-      grainSize={1.2}
-      saturation={0.9}
-      stir={0.8}
-      clickSwirl={false}
-      dpr={1.5}
-      style={undefined}
-    />
+    <div class="spot-light"></div>
+    <div class="spot-grain"></div>
   </div>
+  <script is:inline>
+    // the background fades in on the first visit of a session only, not on every return to the home page
+    (() => {
+      const bg = document.currentScript.previousElementSibling;
+      try {
+        if (sessionStorage.getItem("tm-hero-seen")) bg.classList.add("is-seen");
+        else sessionStorage.setItem("tm-hero-seen", "1");
+      } catch {}
+    })();
+  </script>
   <div class="container spot-inner">
     <div class="spot-copy">
       <h1><TextReveal text={d.title} /></h1>
@@ -93,8 +88,58 @@ const isFramework = d.kind === "framework";
     position: absolute;
     inset: 0;
     z-index: -1;
-    /* shown until WebGL draws, and instead of it where WebGL2 isn't available */
-    background: radial-gradient(55% 65% at 75% 45%, color-mix(in srgb, var(--h1) 28%, transparent), transparent 75%);
+    overflow: hidden;
+    background: linear-gradient(100deg, #000 0%, #01030a 25%, #020818 50%, #04102e 75%, var(--h1) 100%);
+    animation: spot-in 1.8s cubic-bezier(0.33, 1, 0.68, 1) 0.1s both;
+  }
+
+  .spot-bg.is-seen {
+    animation: none;
+  }
+
+  /* a soft light in the top corner of the colour side, drifting slowly. Only its transform moves, which the browser
+     hands to the GPU, so it costs nothing per frame. */
+  .spot-light {
+    position: absolute;
+    inset: -20% -20% -20% 30%;
+    background: radial-gradient(
+      60% 65% at 75% 30%,
+      color-mix(in srgb, var(--h1) 60%, #5b7fe0 40%) 0%,
+      color-mix(in srgb, var(--h1) 45%, transparent) 40%,
+      transparent 80%
+    );
+    opacity: 0.5;
+    animation: spot-drift 22s ease-in-out infinite alternate;
+  }
+
+  /* fine grain, drawn once */
+  .spot-grain {
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    opacity: 0.045;
+  }
+
+  @keyframes spot-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes spot-drift {
+    from {
+      transform: translate(0, 0) scale(1);
+    }
+    to {
+      transform: translate(-6%, 4%) scale(1.08);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .spot-bg,
+    .spot-light {
+      animation: none;
+    }
   }
 
   /* melt into the page below and under the navbar */
