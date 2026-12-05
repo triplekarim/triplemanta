@@ -9,6 +9,7 @@ price: Free
 polarProductId: 47b6c4bc-7b0d-4db7-a6b7-bffbd04af180
 checkoutUrl: https://buy.polar.sh/polar_cl_9M2mHriUT0S1PXLaFpZcVwOWwwQgIe0DN0Ety0y0Ijh
 docs: /docs/triton/getting-started
+docsDir: triton
 icon: layers
 logo: /triton.svg
 hue: ["#0a1f5c", "#134a5a"]

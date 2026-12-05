@@ -1,0 +1,96 @@
+---
+// The docs landing page's grid: one card per product, in the same order and groups as the product switcher,
+// each opening that product's docs.
+import ProductArt from "../ui/ProductArt.astro";
+import { getProducts } from "../../lib/products";
+
+const products = await getProducts();
+// the framework and the systems share a group while there are only a few of them
+const KIND_LABEL: Record<string, string> = { framework: "Framework & systems", companion: "Framework & systems", system: "Framework & systems", classic: "Classics" };
+const cards = (Astro.locals.docsProducts ?? []).flatMap((d) => {
+  const product = products.find((p) => p.data.title === d.label);
+  return product ? [{ href: d.href, product }] : [];
+});
+const groups = [...new Set(cards.map((c) => KIND_LABEL[c.product.data.kind]))];
+---
+
+<div class="not-content dx-grid-wrap">
+  {
+    groups.map((group) => (
+      <section>
+        <h2 class="dx-grid-title">{group}</h2>
+        <div class="dx-grid">
+          {cards
+            .filter((c) => KIND_LABEL[c.product.data.kind] === group)
+            .map(({ href, product }) => (
+              <a href={href} class="dx-card">
+                <ProductArt product={product} size="sm" class="dx-card-art" />
+                <span class="dx-card-title">
+                  {product.data.title}
+                  {product.data.status === "coming-soon" && <span class="dx-card-badge">Soon</span>}
+                </span>
+              </a>
+            ))}
+        </div>
+      </section>
+    ))
+  }
+</div>
+
+<style>
+  .dx-grid-wrap {
+    display: grid;
+    gap: 2.5rem;
+    margin-top: 2rem;
+  }
+
+  .dx-grid-title {
+    margin-bottom: 1rem;
+    color: var(--sl-color-white);
+    font-size: var(--sl-text-h4);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  .dx-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+    gap: 1.25rem;
+  }
+
+  .dx-card {
+    display: grid;
+    gap: 0.6rem;
+    color: var(--dx-fg);
+    text-decoration: none;
+  }
+
+  .dx-card :global(.dx-card-art) {
+    aspect-ratio: 16 / 10;
+    border-radius: var(--r-md);
+    transition: transform 400ms var(--ease-spring);
+  }
+
+  .dx-card:hover :global(.dx-card-art) {
+    transform: translateY(-3px);
+  }
+
+  .dx-card-title {
+    padding-inline: 0.15rem;
+    line-height: 1.4;
+    color: var(--sl-color-white);
+    font-weight: 600;
+  }
+
+  .dx-card-badge {
+    display: inline-block;
+    margin-left: 0.4rem;
+    vertical-align: 0.1em;
+    padding: 0.1rem 0.5rem;
+    border-radius: var(--r-pill);
+    background: var(--dx-fill-2);
+    color: var(--dx-fg-lighter);
+    font-size: var(--sl-text-2xs);
+    font-weight: 500;
+  }
+</style>

@@ -12,14 +12,21 @@
 
   /* neutral greys with a faint cool cast, stepped by opacity like Zensical's slate scheme */
   --dx-hue: 230;
-  --dx-bg: #060607;
+  /* the main site's black (tokens.css --bg) */
+  --dx-bg: var(--bg);
   --dx-fg: hsla(var(--dx-hue), 15%, 90%, 0.86);
   --dx-fg-light: hsla(var(--dx-hue), 15%, 90%, 0.58);
   --dx-fg-lighter: hsla(var(--dx-hue), 15%, 90%, 0.34);
   --dx-fill-1: hsla(var(--dx-hue), 15%, 90%, 0.035);
   --dx-fill-2: hsla(var(--dx-hue), 15%, 90%, 0.06);
   --dx-fill-3: hsla(var(--dx-hue), 15%, 90%, 0.1);
-  --dx-line: hsla(var(--dx-hue), 15%, 90%, 0.07);
+  /* no hairlines anywhere: every divider, border and outline Starlight draws with these is hidden */
+  --dx-line: transparent;
+  /* the product switcher's fill, shared with the phone's "On this page" button */
+  --dx-switch-bg: hsla(var(--dx-hue), 15%, 90%, 0.028);
+  --dx-switch-bg-hover: hsla(var(--dx-hue), 15%, 90%, 0.045);
+  /* the open switcher's panel, shared with the phone's "On this page" dropdown */
+  --dx-menu-bg: #060708;
   --dx-accent: #b4c0e4;
   --dx-ease: var(--ease-out);
   --dx-dur: 200ms;
@@ -39,7 +46,7 @@
   --sl-color-text: var(--dx-fg);
   --sl-color-text-accent: var(--dx-accent);
   --sl-color-bg: var(--dx-bg);
-  --sl-color-bg-nav: rgba(6, 6, 7, 0.72);
+  --sl-color-bg-nav: rgba(0, 0, 0, 0.72);
   --sl-color-bg-sidebar: var(--dx-bg);
   --sl-color-bg-inline-code: var(--dx-fill-2);
   --sl-color-hairline-light: var(--dx-line);
@@ -76,44 +83,452 @@
 }
 
 /* ---------- header ---------- */
+/* The site navbar (components/docs/Header.astro) replaces Starlight's header, and holds the docs search. Under it
+   the product switcher is a row on phones and the head of the left column on wide screens. --sl-nav-height is what
+   Starlight starts the page, sidebar and contents below. */
+:root {
+  --dx-top-h: 3.75rem;
+  --sl-nav-height: calc(var(--nav-h) + var(--dx-top-h));
+}
+
+/* pages without a sidebar (the landing page) have no switcher, so nothing sits under the navbar; their content
+   spans the navbar's column, its text lined up with the logo */
+html:not([data-has-sidebar]) {
+  --sl-nav-height: var(--nav-h);
+}
+
+/* set on body, which the content inherits from first: Starlight sets its own width on html with a scoped rule */
+html:not([data-has-sidebar]) body {
+  --sl-content-width: var(--container);
+}
+
+/* Starlight's header box steps aside: no size, no fill and, being absolute with no z-index, no stacking context
+   either, so the navbar, its menus and the mobile sheet stack over the sidebar exactly as on the main site */
 .header {
-  backdrop-filter: blur(16px) saturate(140%);
+  position: absolute;
+  z-index: auto;
+  height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
 }
 
-.site-title img {
-  height: 1.5rem;
-  width: auto;
+/* the navbar's menu button covers the docs pages too (Header.astro), so Starlight's own one goes */
+.sl-menu-button {
+  display: none;
 }
 
-.site-title {
+/* the navbar's frosted backdrop runs on past its bottom edge to fade out softly (navbar.css). On phones the switcher
+   row sits right under the bar and does its own fading, so the frosting stops at the bar there; on wide screens it
+   fades out as on the site, but stops short of the switcher, 2.5rem down (--dx-title-top), so as not to frost it. */
+@media (max-width: 49.99rem) {
+  html .navbar::before,
+  html .navbar::after {
+    height: 100%;
+  }
+}
+
+@media (min-width: 50rem) {
+  html .navbar::after {
+    height: calc(100% + var(--dx-title-top));
+  }
+}
+
+/* phones: the switcher in a row under the navbar, on solid black that fades out below. It sits under the navbar's
+   menus and their dimmed backdrop (z-index 40 and up), so an open menu dims it with the rest of the page. */
+.docs-top {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 39;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: var(--sl-nav-height);
+  padding: var(--nav-h) var(--gutter) 0.75rem;
+  background: var(--dx-bg);
+}
+
+.docs-top::after {
+  content: "";
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 1.25rem;
+  background: linear-gradient(var(--dx-bg), transparent);
+  pointer-events: none;
+}
+
+.dx-switch {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+/* wide screens: the docs sit in the navbar's own column, so the sidebar starts right under the logo. The switcher
+   and search head that column, fixed, and the product's pages scroll below them. */
+@media (min-width: 50rem) {
+  :root {
+    /* the switcher starts level with the page title (2.5rem down: the title panel's padding plus the title's margin) */
+    --dx-title-top: 2.5rem;
+    --dx-top-h: calc(var(--dx-title-top) + 2.75rem + 0.75rem);
+    /* --dx-vw is the page's width without the scrollbar (Header.astro); 100vw counts a scrollbar in, where it takes
+       up room (Chromium, Windows), and the columns would drift off the navbar's by half its width */
+    --dx-edge: max(var(--gutter), (var(--dx-vw, 100vw) - var(--container)) / 2);
+    --sl-sidebar-width: 16rem;
+    --sl-nav-height: var(--nav-h);
+  }
+
+  /* html:root outranks Starlight's own [data-has-sidebar] rule, which is scoped (so equally specific) and comes later */
+  html:root[data-has-sidebar] {
+    --sl-content-inline-start: calc(var(--dx-edge) + var(--sl-sidebar-width));
+  }
+
+  html[data-has-sidebar] .main-frame {
+    padding-inline-end: var(--dx-edge);
+  }
+
+  .docs-top {
+    inset: var(--nav-h) auto auto var(--dx-edge);
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.6rem;
+    width: calc(var(--sl-sidebar-width) - 1.5rem);
+    height: auto;
+    padding: var(--dx-title-top) 0 0;
+    background: none;
+  }
+
+  .docs-top::after {
+    display: none;
+  }
+
+  /* stops above the site footer once it scrolls into view (components/docs/PageFrame.astro) */
+  .sidebar-pane {
+    inset-block-end: var(--dx-footer-overlap, 0px);
+    inset-block-start: calc(var(--nav-h) + var(--dx-top-h));
+    inset-inline-start: var(--dx-edge);
+    background: none;
+  }
+
+  /* Starlight keeps a gutter for the sidebar's scrollbar at all times; where scrollbars take up room (Chromium,
+     Windows) that left the pages narrower than the switcher above them. A thin one, only when the list overflows. */
+  html:root .sidebar-pane {
+    scrollbar-gutter: auto;
+    scrollbar-width: thin;
+  }
+
+  /* the pages follow right under the switcher (the gap is in --dx-top-h) */
+  .sidebar-content {
+    padding-top: 0;
+    padding-inline: 0 1.5rem;
+  }
+
+  .dx-switch {
+    flex: none;
+  }
+}
+
+/* "On this page" gets a narrow column of its own at the right edge, rather than one as wide as the left sidebar,
+   so the page itself has more room */
+@media (min-width: 72rem) {
+  :root {
+    --dx-toc-width: 12rem;
+    --sl-content-width: 50rem;
+  }
+
+  /* html:root outranks Starlight's scoped rules for these two */
+  html:root .right-sidebar-container {
+    width: var(--dx-toc-width);
+  }
+
+  /* "On this page" starts level with the page title too */
+  html:root .right-sidebar-panel {
+    padding-top: var(--dx-title-top);
+  }
+
+  /* and, like the sidebar, stops above the site footer */
+  html:root .right-sidebar {
+    height: calc(100vh - var(--dx-footer-overlap, 0px));
+  }
+
+  html:root[data-has-sidebar][data-has-toc] .main-pane {
+    width: calc(100% - var(--dx-toc-width));
+  }
+}
+
+/* ---------- product switcher ---------- */
+.dx-switch summary {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  height: 2.75rem;
+  padding: 0 0.75rem 0 1rem;
+  border-radius: var(--r-md);
+  background: var(--dx-switch-bg);
+  list-style: none;
+  cursor: pointer;
+  transition: background-color var(--dx-dur) var(--dx-ease);
+}
+
+.dx-switch summary::-webkit-details-marker {
+  display: none;
+}
+
+.dx-switch summary:hover,
+.dx-switch[open] summary {
+  background: var(--dx-switch-bg-hover);
+}
+
+.dx-switch-label {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  line-height: 1.25;
+}
+
+/* phones only: the current page under the product's name, and the product's pages atop the list; on wide screens the
+   sidebar shows those */
+.dx-switch-page {
+  overflow: hidden;
+  color: var(--dx-fg-light);
+  font-size: var(--sl-text-xs);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+@media (min-width: 50rem) {
+  .dx-switch-page,
+  .dx-switch-pages {
+    display: none;
+  }
+}
+
+@media (max-width: 49.99rem) {
+  .dx-switch summary {
+    height: 3rem;
+  }
+}
+
+.dx-switch-name {
+  overflow: hidden;
   color: var(--sl-color-white);
-  gap: 0.6rem;
-  transition: opacity var(--dx-dur) var(--dx-ease);
+  font-size: var(--sl-text-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
-.site-title:hover {
-  opacity: 0.8;
+.dx-switch-caret {
+  flex: none;
+  width: 1.1rem;
+  height: 1.1rem;
+  fill: none;
+  stroke: var(--dx-fg-light);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 250ms var(--dx-ease);
 }
 
-/* search: a soft filled pill, like Zensical's */
-site-search button[data-open-modal] {
-  border-radius: var(--r-pill);
+.dx-switch[open] .dx-switch-caret {
+  transform: rotate(180deg);
+}
+
+.dx-switch-menu {
+  position: absolute;
+  inset: calc(100% + 0.4rem) 0 auto;
+  z-index: 2;
+  display: grid;
+  gap: 0.9rem;
+  max-height: min(34rem, 100dvh - var(--nav-h) - 6rem);
+  padding: 0.75rem 0.5rem;
+  overflow-y: auto;
+  border-radius: var(--r-md);
+  background: var(--dx-menu-bg);
+  box-shadow: 0 1.5rem 4rem rgba(0, 0, 0, 0.6);
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--dx-fill-3) transparent;
+  animation: dx-pop 220ms var(--dx-ease);
+}
+
+.dx-switch-heading {
+  padding: 0 0.5rem 0.3rem;
+  color: var(--dx-fg-lighter);
+  font-size: var(--sl-text-2xs);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.dx-switch-menu ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dx-switch-menu a {
+  display: block;
+  padding: 0.35rem 0.5rem;
+  border-radius: var(--r-sm);
+  color: var(--dx-fg-light);
+  font-size: var(--sl-text-sm);
+  text-decoration: none;
   transition:
     background-color var(--dx-dur) var(--dx-ease),
     color var(--dx-dur) var(--dx-ease);
 }
 
+.dx-switch-menu a:hover {
+  background: var(--dx-fill-2);
+  color: var(--sl-color-white);
+}
+
+.dx-switch-menu a[aria-current="page"] {
+  background: var(--dx-fill-2);
+  color: var(--sl-color-white);
+  font-weight: 600;
+}
+
+/* search, in the navbar: a soft pill beside the Discord button; on phones a round button beside the menu one */
+.navbar-search {
+  display: flex;
+}
+
+/* as tall as the Discord button beside it */
 @media (min-width: 50rem) {
-  site-search button[data-open-modal] {
-    border: 0;
-    background-color: var(--dx-fill-2);
-    padding-inline: 1rem 0.5rem;
-    color: var(--dx-fg-light);
+  .navbar-search {
+    width: 14rem;
   }
 
-  site-search button[data-open-modal]:hover {
-    background-color: var(--dx-fill-3);
-    color: var(--sl-color-white);
+  .navbar-search site-search button[data-open-modal] {
+    height: 2.2rem;
+  }
+}
+
+/* with the "On this page" column showing, the search lines up with the right edge of the page's text below it
+   rather than sitting against the Discord button; there's room for that from this width up. Both are placed
+   against the navbar's column (navbar-inner), whose edges the docs' columns share. */
+@media (min-width: 72rem) {
+  html[data-has-toc] .navbar-inner {
+    position: relative;
+  }
+
+  html[data-has-toc] .navbar-search {
+    position: absolute;
+    top: 50%;
+    right: calc(var(--dx-toc-width) + var(--sl-content-pad-x));
+    transform: translateY(-50%);
+  }
+
+  /* and the Discord button moves over the "On this page" column, its left edge where that column's text starts */
+  html[data-has-toc] .navbar-cta {
+    position: absolute;
+    top: 50%;
+    left: calc(100% - var(--dx-toc-width) + var(--sl-sidebar-pad-x));
+    transform: translateY(-50%);
+  }
+
+  html[data-has-toc] .navbar-cta:active {
+    transform: translateY(-50%) scale(0.97);
+  }
+}
+
+/* the navbar's own bits that come from the site stylesheet (global.css), which the docs don't load; inside
+   :where() they carry no specificity, so navbar.css always wins over them, as it does over global.css on the site */
+:where(.navbar, .sheet) {
+  font-family: var(--font-body);
+  line-height: 1.65;
+}
+
+:where(.navbar, .sheet) :where(*, *::before, *::after) {
+  box-sizing: border-box;
+}
+
+:where(.navbar, .sheet) :where(img, svg) {
+  display: block;
+  max-width: 100%;
+}
+
+:where(.navbar, .sheet) :where(p) {
+  margin: 0;
+}
+
+:where(.navbar, .sheet) :where(a) {
+  color: var(--accent-300);
+  text-decoration: none;
+  transition: color var(--dur-fast) var(--ease-out);
+}
+
+:where(.navbar, .sheet) :where(a:hover) {
+  color: #fff;
+}
+
+:where(.navbar, .sheet) :where(button) {
+  font: inherit;
+}
+
+:where(.navbar, .sheet) :where(.btn) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  padding: 0.85rem 1.4rem;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--fill-2);
+  color: var(--text);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+  backdrop-filter: var(--glass-blur);
+  transition:
+    transform var(--dur) var(--ease-spring),
+    background var(--dur-fast) var(--ease-out);
+}
+
+:where(.navbar, .sheet) :where(.btn:hover) {
+  background: var(--fill-3);
+  color: #fff;
+}
+
+:where(.navbar, .sheet) :where(.btn:active) {
+  transform: scale(0.97);
+}
+
+site-search button[data-open-modal] {
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 0;
+  border-radius: var(--r-pill);
+  /* the site's own fills, like the menu button and Discord button beside it; its text brighter than the greyed
+     Discord button's (navbar.css), so the search reads as the main thing */
+  background-color: var(--fill-2);
+  color: var(--dx-fg);
+  font-size: var(--sl-text-base);
+  transition:
+    background-color var(--dx-dur) var(--dx-ease),
+    color var(--dx-dur) var(--dx-ease);
+}
+
+site-search button[data-open-modal]:hover {
+  background-color: var(--fill-3);
+  color: var(--sl-color-white);
+}
+
+@media (min-width: 50rem) {
+  site-search button[data-open-modal] {
+    justify-content: flex-start;
+    width: 100%;
+    max-width: none;
+    height: 2.5rem;
+    padding-inline: 0.9rem 0.5rem;
+    font-size: var(--sl-text-sm);
+  }
+
+  site-search button[data-open-modal] > :last-child {
+    margin-inline-start: auto;
   }
 }
 
@@ -122,14 +537,23 @@ site-search button > kbd {
   background-color: var(--dx-fill-2);
 }
 
+/* the search dialog, themed like the main site's menus (navbar.css .mm, .mm-scrim): a near-black panel over the
+   page, which goes dark and out of focus behind it */
 site-search dialog {
   border: 0;
-  background-color: #0c0d10;
+  background-color: var(--menu-bg);
+  box-shadow: 0 40px 80px -20px rgba(0, 0, 0, 0.8);
+}
+
+site-search dialog::backdrop {
+  background: rgba(0, 0, 0, 0.65);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
 }
 
 @media (min-width: 50rem) {
   site-search dialog {
-    border-radius: var(--r-md);
+    border-radius: var(--r-lg);
   }
 
   site-search dialog[open] {
@@ -142,40 +566,73 @@ site-search dialog[open]::backdrop {
 }
 
 #starlight__search {
-  --pagefind-ui-border: var(--dx-line);
-  --pagefind-ui-border-radius: var(--r-sm);
-  --pagefind-ui-background: var(--dx-fill-1);
-  --pagefind-ui-tag: var(--dx-fill-2);
+  --pagefind-ui-primary: var(--text);
+  --pagefind-ui-text: var(--text-muted);
+  --pagefind-ui-border: transparent;
+  --pagefind-ui-border-radius: var(--r-pill);
+  --pagefind-ui-background: var(--fill-2);
+  --pagefind-ui-tag: var(--fill-2);
 }
 
-/* social icons and the mobile menu button */
-.social-icons a,
-.sl-menu-button {
-  border-radius: var(--r-pill);
-  transition:
-    background-color var(--dx-dur) var(--dx-ease),
-    color var(--dx-dur) var(--dx-ease);
+/* the search field: a soft pill, no outline when focused (the caret says it's active) */
+#starlight__search .pagefind-ui__search-input {
+  background-color: var(--fill-2);
+  outline: none;
 }
 
-.social-icons a {
-  padding: 0.4rem;
+#starlight__search .pagefind-ui__search-input:focus {
+  background-color: var(--fill-3);
 }
 
-.social-icons a:hover {
-  background-color: var(--dx-fill-2);
+#starlight__search .pagefind-ui__search-clear::before {
+  background-color: var(--accent-300);
 }
 
-.sl-menu-button {
-  border: 0;
-  background-color: var(--dx-fill-2);
-  box-shadow: none;
+site-search .dialog-frame button[data-close-modal] {
+  color: var(--accent-300);
+}
+
+/* results: tonal cards that brighten on hover and focus, rather than outlined ones with a blue fill */
+#starlight__search .pagefind-ui__result-title:not(:where(.pagefind-ui__result-nested *)),
+#starlight__search .pagefind-ui__result-nested,
+#starlight__search .pagefind-ui__result-tags {
+  background-color: var(--fill-2);
+  transition: background-color var(--dx-dur) var(--dx-ease);
+}
+
+#starlight__search .pagefind-ui__result-title:not(:where(.pagefind-ui__result-nested *)):is(:hover, :focus-within),
+#starlight__search .pagefind-ui__result-nested:is(:hover, :focus-within) {
+  outline: 0;
+  background-color: var(--fill-3);
+}
+
+#starlight__search .pagefind-ui__result-inner > :first-child {
+  border-radius: var(--r-sm) var(--r-sm) 0 0;
+}
+
+#starlight__search .pagefind-ui__result-inner > :last-child {
+  border-radius: 0 0 var(--r-sm) var(--r-sm);
+}
+
+#starlight__search .pagefind-ui__result-inner > :only-child {
+  border-radius: var(--r-sm);
+}
+
+/* the page icon and the tree lines joining a page to its sections: faint, not grey */
+#starlight__search .pagefind-ui__result-inner > .pagefind-ui__result-title::before {
+  background: var(--text-faint);
+}
+
+#starlight__search .pagefind-ui__result-nested::before {
+  background: var(--fill-3);
+}
+
+/* matched words: white and bold */
+#starlight__search mark {
+  color: var(--text);
 }
 
 /* ---------- sidebar ---------- */
-.sidebar-content {
-  padding-top: 1.25rem;
-}
-
 .sidebar-content ul a,
 .sidebar-content summary {
   border-radius: var(--r-xs);
@@ -200,6 +657,23 @@ site-search dialog[open]::backdrop {
 .sidebar-content ul a[aria-current="page"]:hover,
 .sidebar-content ul a[aria-current="page"]:focus {
   background-color: var(--dx-fill-2);
+  color: var(--sl-color-white);
+  font-weight: 600;
+}
+
+/* the sidebar holds one product's pages, so they sit at the top level: keep them at the size of ordinary links,
+   close together, rather than Starlight's large, spaced-out group headings */
+.sidebar-content .top-level > li + li {
+  margin-top: 0.1rem;
+}
+
+.sidebar-content a.large {
+  color: var(--dx-fg-light);
+  font-size: var(--sl-text-sm);
+  font-weight: 500;
+}
+
+.sidebar-content a.large[aria-current="page"] {
   color: var(--sl-color-white);
   font-weight: 600;
 }
@@ -271,18 +745,93 @@ mobile-starlight-toc nav {
 mobile-starlight-toc .toggle {
   border: 0;
   border-radius: var(--r-pill);
-  background-color: var(--dx-fill-2);
+  background-color: var(--dx-switch-bg);
+  transition: background-color var(--dx-dur) var(--dx-ease);
 }
 
-mobile-starlight-toc .dropdown {
+mobile-starlight-toc .toggle:hover,
+mobile-starlight-toc details[open] .toggle {
+  background-color: var(--dx-switch-bg-hover);
+}
+
+/* phones: once the page is scrolled (Header.astro sets .dx-tucked), the switcher row slides up and fades out, and
+   the "On this page" bar moves up into its place; back at the top, both return */
+@media (max-width: 49.99rem) {
+  .docs-top {
+    transition: transform 320ms var(--dx-ease);
+  }
+
+  .docs-top .dx-switch {
+    transition: opacity 200ms var(--dx-ease);
+  }
+
+  .dx-tucked .docs-top {
+    transform: translateY(calc(-1 * var(--dx-top-h)));
+  }
+
+  .dx-tucked .docs-top .dx-switch {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  mobile-starlight-toc nav {
+    transition: top 320ms var(--dx-ease);
+  }
+
+  .dx-tucked mobile-starlight-toc nav {
+    top: calc(var(--nav-h) - 1px);
+  }
+}
+
+/* the phone's "On this page" dropdown, styled like the product switcher's list: a floating rounded panel of soft
+   pills, the current section filled rather than ticked (html:root outranks Starlight's scoped rules) */
+html:root mobile-starlight-toc .dropdown {
+  margin: 0.4rem 1rem 0;
+  padding: 0.75rem 0.5rem;
+  border: 0;
+  border-radius: var(--r-md);
+  background-color: var(--dx-menu-bg);
+  box-shadow: 0 1.5rem 4rem rgba(0, 0, 0, 0.6);
+  scrollbar-width: thin;
+  scrollbar-color: var(--dx-fill-3) transparent;
+  animation: dx-pop 220ms var(--dx-ease);
+}
+
+html:root mobile-starlight-toc .isMobile a {
+  --pad-inline: 0.5rem;
+  display: block;
+  padding-block: 0.35rem;
   border: 0;
   border-radius: var(--r-sm);
-  background-color: #0c0d10;
-  box-shadow: var(--sl-shadow-lg);
-  overflow: hidden;
+  color: var(--dx-fg-light);
+  font-size: var(--sl-text-sm);
+  line-height: 1.4;
+  transition:
+    background-color var(--dx-dur) var(--dx-ease),
+    color var(--dx-dur) var(--dx-ease);
+}
+
+html:root mobile-starlight-toc .isMobile a:hover {
+  background-color: var(--dx-fill-2);
+  color: var(--sl-color-white);
+}
+
+html:root mobile-starlight-toc .isMobile a[aria-current="true"] {
+  background-color: var(--dx-fill-2);
+  color: var(--sl-color-white);
+  font-weight: 600;
+}
+
+html:root mobile-starlight-toc .isMobile a[aria-current="true"]::after {
+  content: none;
 }
 
 /* ---------- content ---------- */
+/* the page title and the page below it are separate panels, each padded: close most of that double gap */
+.main-frame .content-panel + .content-panel {
+  padding-top: 0.25rem;
+}
+
 .sl-markdown-content h1,
 h1#_top {
   font-family: var(--sl-font);
@@ -354,9 +903,9 @@ h1#_top {
   border-radius: var(--r-sm);
 }
 
-/* asides: rounded tinted cards with a thin accent edge */
+/* asides: rounded tinted cards, with no accent edge; the tint and the coloured title mark the kind */
 .starlight-aside {
-  border-inline-start-width: 3px;
+  border: 0;
   border-radius: var(--r-sm);
   padding: 1rem 1.25rem;
 }
@@ -380,7 +929,6 @@ h1#_top {
 
 .sl-link-card:hover {
   background: var(--dx-fill-2);
-  box-shadow: inset 0 0 0 1px var(--dx-fill-3);
   transform: translateY(-2px);
 }
 
@@ -425,7 +973,6 @@ starlight-tabs [role="tab"] {
 
 .pagination-links a:hover {
   background: var(--dx-fill-2);
-  box-shadow: inset 0 0 0 1px var(--dx-fill-3);
   transform: translateY(-2px);
 }
 
@@ -434,15 +981,48 @@ starlight-tabs [role="tab"] {
   font-weight: 600;
 }
 
+/* ---------- no lines ---------- */
+/* Starlight also draws these dividers straight in its greys rather than the hairline colours, so they are
+   switched off one by one; where a line was the only thing marking a block out, a tonal fill takes its place. */
+.expressive-code .frame.has-title:not(.is-terminal) .header,
+mobile-starlight-toc nav,
+mobile-starlight-toc .isMobile a,
+.mobile-preferences {
+  border: 0;
+}
+
+.sl-markdown-content pre:not(:where(.not-content *)) {
+  border: 0;
+}
+
+.sl-markdown-content blockquote:not(:where(.not-content *)) {
+  border: 0;
+  border-radius: var(--r-sm);
+  background-color: var(--dx-fill-1);
+  padding: 0.75rem 1.25rem;
+}
+
+.sl-markdown-content details:not(:where(.not-content *)) {
+  border: 0;
+  border-radius: var(--r-sm);
+  background-color: var(--dx-fill-1);
+}
+
+.sl-markdown-content .starlight-aside :is(th, td, hr, blockquote):not(:where(.not-content *)) {
+  border-color: transparent;
+}
+
 /* ---------- page transitions ---------- */
 /* Cross-document view transitions: a soft cross-fade between docs pages, with no client router. Browsers
-   without support just navigate normally. The header and sidebar stay put; only the content fades. */
+   without support just navigate normally. The navbar (navbar.css), switcher and sidebar stay put; only the content
+   fades. Where the next page has no switcher or sidebar (the landing page), they fade out; where it gains them,
+   they fade in. */
 @view-transition {
   navigation: auto;
 }
 
-.header {
-  view-transition-name: dx-header;
+.docs-top {
+  view-transition-name: dx-switch;
 }
 
 .sidebar-pane {
@@ -461,9 +1041,21 @@ starlight-tabs [role="tab"] {
   animation: dx-in 320ms var(--dx-ease) both;
 }
 
-::view-transition-group(dx-header),
+/* animation-name, not the animation shorthand: that would also zero the duration the images inside inherit, and a
+   switcher missing from the next page would sit there unfaded until the transition ends */
+::view-transition-group(dx-switch),
 ::view-transition-group(dx-sidebar) {
-  animation: none;
+  animation-name: none;
+}
+
+::view-transition-old(dx-switch):only-child,
+::view-transition-old(dx-sidebar):only-child {
+  animation: dx-out 140ms ease-in both;
+}
+
+::view-transition-new(dx-switch):only-child,
+::view-transition-new(dx-sidebar):only-child {
+  animation: dx-in 320ms var(--dx-ease) both;
 }
 
 /* the content also eases in on a normal page load */

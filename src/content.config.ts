@@ -81,6 +81,8 @@ const products = defineCollection({
       icon: z
         .enum(["layers", "blaster", "menu", "ai", "vehicle", "bot", "raid", "list", "jetpack", "tag", "trophy", "vault", "keycard"])
         .default("layers"),
+      // the folder under src/content/docs/docs/ holding this product's docs; defaults to the product's id
+      docsDir: z.string().optional(),
       // a white SVG in public/ shown in the generated product art instead of the line emblem, e.g. "/triton.svg"
       logo: z.string().optional(),
       // two colours for the generated product art when there is no cover

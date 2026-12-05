@@ -7,6 +7,12 @@
   box-sizing: border-box;
 }
 
+/* full page loads within the site (to and from the docs) cross-fade, as the docs do between their own pages; the
+   navbar's parts animate on their own (navbar.css) */
+@view-transition {
+  navigation: auto;
+}
+
 html {
   color-scheme: dark;
   background: var(--bg);

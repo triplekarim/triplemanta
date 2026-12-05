@@ -1,0 +1,132 @@
+---
+// The docs use the site's own navbar instead of Starlight's header, with the docs search in it. Under it sits a
+// product switcher: on wide screens it heads the left column, above the current product's pages. On phones, which
+// have no sidebar, it's a row under the navbar that names the current page too, and lists the product's pages above
+// the other products. Pages without a sidebar (the landing page) have no switcher.
+import Search from "@astrojs/starlight/components/Search.astro";
+import Navbar from "../layout/Navbar.jsx";
+import { getNavProps } from "../../lib/nav";
+import { getProducts } from "../../lib/products";
+
+type Entry = (typeof Astro.locals.starlightRoute.sidebar)[number];
+type Link = { label: string; href: string; current: boolean };
+
+// the sidebar is already narrowed to the current product (src/routeData.ts); flatten it for the phone's page list
+const linksOf = (entry: Entry): Link[] =>
+  entry.type === "link" ? [{ label: entry.label, href: entry.href, current: entry.isCurrent }] : entry.entries.flatMap(linksOf);
+
+// every product with docs, in sidebar order, with what the switcher shows for it
+const products = await getProducts();
+// the framework and the systems share a group while there are only a few of them
+const KIND_LABEL: Record<string, string> = { framework: "Framework & systems", companion: "Framework & systems", system: "Framework & systems", classic: "Classics" };
+const items = (Astro.locals.docsProducts ?? []).map((d) => {
+  const p = products.find((p) => p.data.title === d.label);
+  return { ...d, kind: p?.data.kind ?? "system" };
+});
+const current = items.find((i) => i.current);
+const groups = [...new Set(items.map((i) => KIND_LABEL[i.kind]))];
+
+const pages = current ? Astro.locals.starlightRoute.sidebar.flatMap(linksOf) : [];
+const currentPage = pages.find((p) => p.current);
+const nav = await getNavProps();
+---
+
+<Navbar client:load {...nav} initialPath={Astro.url.pathname}>
+  <Search slot="search" />
+</Navbar>
+
+{Astro.locals.starlightRoute.hasSidebar && (
+<div class="docs-top print:hidden">
+  <details class="dx-switch">
+    <summary aria-label="Choose a page or a product's docs">
+      <span class="dx-switch-label">
+        <span class="dx-switch-name">{current?.label ?? "Choose a product"}</span>
+        {currentPage && <span class="dx-switch-page">{currentPage.label}</span>}
+      </span>
+      <svg class="dx-switch-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5" /></svg>
+    </summary>
+    <div class="dx-switch-menu">
+      {
+        pages.length > 0 && (
+          <div class="dx-switch-group dx-switch-pages">
+            <p class="dx-switch-heading">{current?.label}</p>
+            <ul>
+              {pages.map((p) => (
+                <li>
+                  <a href={p.href} aria-current={p.current ? "page" : undefined}>
+                    {p.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )
+      }
+      {
+        groups.map((group) => (
+          <div class="dx-switch-group">
+            <p class="dx-switch-heading">{group}</p>
+            <ul>
+              {items
+                .filter((i) => KIND_LABEL[i.kind] === group)
+                .map((i) => (
+                  <li>
+                    <a href={i.href} aria-current={i.current ? "page" : undefined}>
+                      {i.label}
+                    </a>
+                  </li>
+                ))}
+            </ul>
+          </div>
+        ))
+      }
+    </div>
+  </details>
+</div>
+)}
+
+<script is:inline>
+  // the page's width without the scrollbar, for the docs' columns to line up with the navbar's (starlight.css
+  // --dx-edge). Inline, so it's set before the first paint; a ResizeObserver catches the scrollbar appearing too.
+  (() => {
+    const html = document.documentElement;
+    const set = () => html.style.setProperty("--dx-vw", html.clientWidth + "px");
+    set();
+    new ResizeObserver(set).observe(html);
+  })();
+</script>
+
+<script>
+  // phones: tuck the switcher row away while scrolling down the page (starlight.css), closing it if it was open, and
+  // bring it back as soon as the reader scrolls a little way back up, or reaches the top
+  const TUCK_AFTER = 40; // px from the top before it ever tucks
+  const REVEAL_AFTER = 12; // px of scrolling up that brings it back
+  let lastY = window.scrollY;
+  let tucked = false;
+  const tuck = () => {
+    const y = window.scrollY;
+    if (y <= TUCK_AFTER) tucked = false;
+    else if (y > lastY) tucked = true;
+    else if (lastY - y < REVEAL_AFTER) return; // too small an upward nudge: wait for more before deciding
+    else tucked = false;
+    lastY = y;
+    document.documentElement.classList.toggle("dx-tucked", tucked);
+    if (tucked && sw?.open && matchMedia("(max-width: 49.99rem)").matches) sw.open = false;
+  };
+  window.addEventListener("scroll", tuck, { passive: true });
+
+  // the switcher is a <details>: close it on a click outside it or on Escape
+  const sw = document.querySelector<HTMLDetailsElement>(".dx-switch");
+  tuck();
+  if (sw) {
+    document.addEventListener("click", (e) => {
+      if (sw.open && !sw.contains(e.target as Node)) sw.open = false;
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && sw.open) {
+        sw.open = false;
+        sw.querySelector("summary")?.focus();
+      }
+    });
+  }
+</script>

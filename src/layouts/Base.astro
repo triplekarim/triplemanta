@@ -2,12 +2,9 @@
 import { ClientRouter } from "astro:transitions";
 import "../styles/global.css";
 import Navbar from "../components/layout/Navbar.jsx";
-import { EMBLEMS } from "../lib/emblems";
-import { getCollection } from "astro:content";
-import { getImage } from "astro:assets";
 import Footer from "../components/layout/Footer.astro";
-import { SITE, LINKS } from "../site";
-import { getProducts } from "../lib/products";
+import { SITE } from "../site";
+import { getNavProps } from "../lib/nav";
 
 interface Props {
   title?: string;
@@ -21,30 +18,7 @@ const fullTitle = title ? `${title} · ${SITE.name}` : SITE.title;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = new URL(image, Astro.site);
 
-// only what the menu needs, so the island's props stay small; it lists only products you can get
-const navProducts = (await getProducts())
-  .filter((p) => p.data.status !== "coming-soon" && !p.data.hideFromMenu)
-  .map((p) => ({
-  title: p.data.title,
-  tagline: p.data.tagline,
-  status: p.data.status,
-  kind: p.data.kind,
-  hue: p.data.hue,
-  emblem: p.data.menuIcon && !p.data.logo ? EMBLEMS[p.data.icon] : undefined,
-  logo: p.data.menuIcon ? p.data.logo : undefined,
-  href: p.href,
-}));
-const navGames = await Promise.all(
-  (await getCollection("games"))
-    .sort((a, b) => a.data.order - b.data.order)
-    .map(async (g) => ({
-      title: g.data.title,
-      tagline: g.data.tagline,
-      status: g.data.status,
-      thumb: (await getImage({ src: g.data.cover, width: 480, format: "webp" })).src,
-      href: `/games/${g.id}`,
-    })),
-);
+const nav = await getNavProps();
 ---
 
 <!doctype html>
@@ -80,7 +54,7 @@ const navGames = await Promise.all(
   </head>
   <body>
     <a href="#main" class="skip-link">Skip to content</a>
-    <Navbar client:load transition:persist="navbar" products={navProducts} games={navGames} links={LINKS} initialPath={Astro.url.pathname} />
+    <Navbar client:load transition:persist="navbar" {...nav} initialPath={Astro.url.pathname} />
     <main id="main">
       <slot />
     </main>

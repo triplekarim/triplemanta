@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { AnimatePresence, motion, MotionConfig } from "motion/react";
 import "../../styles/navbar.css";
+// the logo goes into the page's HTML rather than in an <img>, so it's drawn with the page instead of a moment after:
+// no blink when a full page load (between the site and the docs) redraws the bar
+import mantaLogo from "../../assets/manta.svg?raw";
 
 const SPRING = { type: "spring", stiffness: 420, damping: 38, mass: 0.8 };
 const PANEL = { duration: 0.32, ease: [0.16, 1, 0.3, 1] };
@@ -13,6 +16,7 @@ function activeFromPath(path) {
   if (path.startsWith("/products")) return "products";
   if (path.startsWith("/games")) return "games";
   if (path.startsWith("/about")) return "about";
+  if (path.startsWith("/docs")) return "docs";
   return null;
 }
 
@@ -85,10 +89,11 @@ function GameLink({ game, onNavigate }) {
 /**
  * Site-wide top bar: logo, links, and a Products menu that opens on hover (or click / keyboard)
  * and lists every product with its tagline. Below 56rem the links fold into a full-screen sheet.
+ * On docs pages, `search` (an Astro slot) is the docs search, shown beside the Discord button.
  *
- * @param {{ products: NavProduct[], games: NavGame[], links: Record<string, string>, initialPath?: string }} props
+ * @param {{ products: NavProduct[], games: NavGame[], links: Record<string, string>, initialPath?: string, search?: import("react").ReactNode }} props
  */
-export default function Navbar({ products, games = [], links, initialPath = "/" }) {
+export default function Navbar({ products, games = [], links, initialPath = "/", search }) {
   const [path, setPath] = useState(initialPath);
   // which dropdown is open: "products", "games" or null
   const [menu, setMenu] = useState(null);
@@ -173,7 +178,7 @@ export default function Navbar({ products, games = [], links, initialPath = "/" 
       <header className={`navbar${scrolled ? " is-scrolled" : ""}${menuOpen ? " is-open" : ""}`}>
         <div className="navbar-inner">
           <a href="/" className="navbar-logo" aria-label="tripleManta home">
-            <img src="/manta.svg" alt="" width="31" height="22" />
+            <span className="navbar-logo-mark" aria-hidden="true" dangerouslySetInnerHTML={{ __html: mantaLogo }} />
             <span>tripleManta</span>
           </a>
 
@@ -216,6 +221,7 @@ export default function Navbar({ products, games = [], links, initialPath = "/" 
           </nav>
 
           <div className="navbar-actions">
+            {search && <div className="navbar-search">{search}</div>}
             <a className="btn navbar-cta" href={links.discord} target="_blank" rel="noopener noreferrer">
               Join our Discord
               <ArrowUpRight />

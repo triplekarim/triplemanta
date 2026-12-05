@@ -1,29 +1,6 @@
 ---
-// Starlight's own footer (edit link, pagination), plus the site's legal links.
+// Starlight's own footer (edit link, pagination). The site footer comes after the whole page instead (PageFrame.astro).
 import Default from "@astrojs/starlight/components/Footer.astro";
 ---
 
 <Default><slot /></Default>
-<p class="docs-legal">
-  © {new Date().getFullYear()} tripleManta ·
-  <a href="/">triplemanta.com</a> ·
-  <a href="/terms">Terms of Service</a> ·
-  <a href="/privacy">Privacy</a> ·
-  <a href="/imprint">Imprint</a>
-</p>
-
-<style>
-  .docs-legal {
-    margin-top: 2rem;
-    color: var(--sl-color-gray-3);
-    font-size: var(--sl-text-xs);
-  }
-
-  .docs-legal a {
-    color: inherit;
-  }
-
-  .docs-legal a:hover {
-    color: var(--sl-color-white);
-  }
-</style>

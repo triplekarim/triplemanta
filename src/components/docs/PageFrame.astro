@@ -1,0 +1,79 @@
+---
+// Starlight's page frame, then the main site's footer below it, full width as on the rest of the site. The docs'
+// sidebar and "On this page" column are fixed to the window; as the footer scrolls into view, they stop above it
+// rather than covering it (the script sets --dx-footer-overlap, which starlight.css takes off their height).
+import Default from "@astrojs/starlight/components/PageFrame.astro";
+import SiteFooter from "../layout/Footer.astro";
+---
+
+<Default>
+  <slot name="header" slot="header" />
+  <slot name="sidebar" slot="sidebar" />
+  <slot />
+</Default>
+<div class="docs-site-footer"><SiteFooter /></div>
+
+<script>
+  const footer = document.querySelector<HTMLElement>(".docs-site-footer");
+  if (footer) {
+    const root = document.documentElement;
+    let queued = false;
+    const update = () => {
+      queued = false;
+      const overlap = Math.max(0, window.innerHeight - footer.getBoundingClientRect().top);
+      root.style.setProperty("--dx-footer-overlap", `${overlap}px`);
+    };
+    const queue = () => {
+      if (!queued) {
+        queued = true;
+        requestAnimationFrame(update);
+      }
+    };
+    window.addEventListener("scroll", queue, { passive: true });
+    window.addEventListener("resize", queue);
+    update();
+  }
+</script>
+
+<style>
+  /* the site footer leans on classes from the site stylesheet (global.css), which the docs don't load; and, like
+     everything else in the docs, it has no dividing line */
+  /* Starlight makes the page a full window tall, which would push the footer below the fold on every page; instead
+     the page fills whatever the footer leaves, so the footer sits at the bottom of short pages and follows long ones */
+  :global(body) {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+
+  :global(.page) {
+    flex: 1;
+    min-height: auto;
+  }
+
+  .docs-site-footer {
+    line-height: 1.65;
+  }
+
+  .docs-site-footer :global(.container) {
+    width: min(100% - 2 * var(--gutter), var(--container));
+    margin-inline: auto;
+  }
+
+  .docs-site-footer :global(.footer) {
+    box-shadow: none;
+  }
+
+  .docs-site-footer :global(a) {
+    text-decoration: none;
+    transition: color var(--dur-fast) var(--ease-out);
+  }
+
+  .docs-site-footer :global(.muted) {
+    color: var(--text-muted);
+  }
+
+  .docs-site-footer :global(.footer-logo:hover) {
+    color: #fff;
+  }
+</style>
