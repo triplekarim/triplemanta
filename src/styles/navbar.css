@@ -374,7 +374,7 @@
 
 .mm-classics {
   display: grid;
-  gap: 0.1rem;
+  gap: 0;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -382,7 +382,7 @@
 
 .mm-classics a {
   display: block;
-  padding: 0.35rem 0.85rem;
+  padding: 0.25rem 0.85rem;
   border-radius: var(--r-sm);
   color: var(--text-muted);
   font-size: 0.875rem;

@@ -14,4 +14,6 @@ export const EMBLEMS: Record<string, string[]> = {
   tag: ["M4 7h16v6H4z", "M12 13v3", "M9 19a3 3 0 0 1 6 0"],
   trophy: ["M8 4h8v5a4 4 0 0 1-8 0z", "M8 6H5a3 3 0 0 0 3 4", "M16 6h3a3 3 0 0 1-3 4", "M12 13v4", "M8 20h8"],
   vault: ["M4 4h16v16H4z", "M12 12m-3 0a3 3 0 1 0 6 0a3 3 0 1 0-6 0", "M12 9v-1", "M7 20v1", "M17 20v1"],
+  // a sliding door half open, with a keycard at the reader
+  keycard: ["M3 21V4h12v17", "M6 7h3v14H6z", "M12 7h0v14", "M18 9h3v6h-3z", "M17 14h5"],
 };

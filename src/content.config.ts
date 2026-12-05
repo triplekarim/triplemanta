@@ -79,7 +79,7 @@ const products = defineCollection({
       cover: image().optional(),
       // emblem for the generated product art
       icon: z
-        .enum(["layers", "blaster", "menu", "ai", "vehicle", "bot", "raid", "list", "jetpack", "tag", "trophy", "vault"])
+        .enum(["layers", "blaster", "menu", "ai", "vehicle", "bot", "raid", "list", "jetpack", "tag", "trophy", "vault", "keycard"])
         .default("layers"),
       // a white SVG in public/ shown in the generated product art instead of the line emblem, e.g. "/triton.svg"
       logo: z.string().optional(),

@@ -52,6 +52,26 @@ const groups = [
     margin: -0.75rem 0 1.5rem;
   }
 
+  /* no idle pulse here: the rings swell while the card is hovered and settle back when the pointer leaves */
+  .grid :global(.art-rings) {
+    animation: none;
+    transition:
+      transform 0.6s var(--ease-out),
+      opacity 0.6s var(--ease-out);
+  }
+
+  .grid :global(.pcard:hover .art-rings),
+  .grid :global(.pcard:focus-visible .art-rings) {
+    transform: scale(1.03);
+    opacity: 0.85;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .grid :global(.art-rings) {
+      transition: none;
+    }
+  }
+
   .grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));

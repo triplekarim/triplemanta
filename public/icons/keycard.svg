@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-12 -6.5 138 115" fill="#fff" fill-rule="evenodd">
+<!-- keycard doors: a sci-fi door sliding up, and a keycard held up to the reader beside it -->
+<defs>
+<mask id="kc-gap" maskUnits="userSpaceOnUse" x="-20" y="-20" width="160" height="140">
+<rect x="-20" y="-20" width="160" height="140" fill="#fff"/>
+<!-- a transparent gap around the card where it overlaps the reader -->
+<rect x="-15" y="-10" width="30" height="20" rx="4" transform="translate(92 58) rotate(-14)" fill="#000"/>
+</mask>
+</defs>
+<!-- frame, open at the floor -->
+<path d="M14 8h52a6 6 0 0 1 6 6v80h-7V15H15v79H8V14a6 6 0 0 1 6-6Z"/>
+<!-- the door, slid partway up -->
+<path d="M19 19h42v38H19Z"/>
+<!-- reader on the wall, with its light at the top -->
+<g mask="url(#kc-gap)">
+<path d="M85 34h9a2.5 2.5 0 0 1 2.5 2.5v26a2.5 2.5 0 0 1-2.5 2.5h-9a2.5 2.5 0 0 1-2.5-2.5v-26a2.5 2.5 0 0 1 2.5-2.5Zm4.5 4a2.5 2.5 0 1 0 0 5 2.5 2.5 0 1 0 0-5Z"/>
+</g>
+<!-- keycard: a chip and a stripe -->
+<g transform="translate(92 58) rotate(-14)">
+<path d="M-10.8 -7.6h21.6a2.4 2.4 0 0 1 2.4 2.4v10.4a2.4 2.4 0 0 1-2.4 2.4h-21.6a2.4 2.4 0 0 1-2.4-2.4v-10.4a2.4 2.4 0 0 1 2.4-2.4ZM-8.8 -4.4v5.2h6v-5.2ZM0.8 2.4v2.4h8.8v-2.4Z"/>
+</g>
+</svg>

@@ -26,7 +26,7 @@ const id = `art-${product.id}-${size}`;
     ) : (
       <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
         <defs>
-          <radialGradient id={`${id}-glow`} cx="0.5" cy="0.55" r="0.6">
+          <radialGradient id={`${id}-glow`} cx="0.5" cy="0.5" r="0.6">
             <stop offset="0" stop-color={hue[1]} stop-opacity="0.32" />
             <stop offset="0.5" stop-color={hue[0]} stop-opacity="0.3" />
             <stop offset="1" stop-color={hue[0]} stop-opacity="0" />
@@ -44,16 +44,16 @@ const id = `art-${product.id}-${size}`;
         <rect width="400" height="300" fill={`url(#${id}-glow)`} />
         <g class="art-rings" fill="none" stroke={`url(#${id}-ring)`}>
           {[50, 85, 120, 155, 190].map((r) => (
-            <circle cx="200" cy="165" r={r} />
+            <circle cx="200" cy="150" r={r} />
           ))}
         </g>
         {logo ? (
           /* as tall as the emblem's box, but wider: square logos fill its height, wide ones (e.g. the playerlist) get the extra width */
-          <image class="art-emblem" href={logo} x="75" y="90" width="250" height="150" />
+          <image class="art-emblem" href={logo} x="75" y="75" width="250" height="150" />
         ) : (
         <g
           class="art-emblem"
-          transform="translate(152 117) scale(4)"
+          transform="translate(152 102) scale(4)"
           fill="none"
           stroke={`url(#${id}-emblem)`}
           stroke-width="1.1"
@@ -88,8 +88,9 @@ const id = `art-${product.id}-${size}`;
   }
 
   .art-rings {
-    transform-origin: 200px 165px;
-    animation: sonar 9s var(--ease-out) infinite;
+    transform-origin: 200px 150px;
+    /* a gentler ease-out than the site-wide one, so each half of the pulse starts less abruptly */
+    animation: sonar 9s cubic-bezier(0.33, 1, 0.68, 1) infinite;
   }
 
   .art-emblem {
