@@ -74,6 +74,8 @@ const products = defineCollection({
       // somewhere else to get it (old store, Creator Store, ...), used when there is no checkoutUrl
       storeUrl: z.url().optional(),
       docs: z.string().optional(),
+      // a Roblox place where the product can be tried in-game: adds a "Try it in-game" button to the product page
+      testUrl: z.url().optional(),
       cover: image().optional(),
       // emblem for the generated product art
       icon: z

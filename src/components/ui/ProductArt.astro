@@ -48,8 +48,8 @@ const id = `art-${product.id}-${size}`;
           ))}
         </g>
         {logo ? (
-          /* fitted inside the same box the emblem fills, keeping the logo's own proportions */
-          <image class="art-emblem" href={logo} x="120" y="90" width="160" height="150" />
+          /* as tall as the emblem's box, but wider: square logos fill its height, wide ones (e.g. the playerlist) get the extra width */
+          <image class="art-emblem" href={logo} x="75" y="90" width="250" height="150" />
         ) : (
         <g
           class="art-emblem"

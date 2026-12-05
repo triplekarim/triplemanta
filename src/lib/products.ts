@@ -48,8 +48,8 @@ export async function getProducts(): Promise<Product[]> {
         } else if (d.docs) {
           cta = { href: d.docs, label: "Get started", overlay: false, external: false };
         } else {
-          // classics without a store page are still handed out through our Discord
-          cta = { href: LINKS.discord, label: "Get it on Discord", overlay: false, external: true };
+          // no store page yet: point people to our Discord in the meantime
+          cta = { href: LINKS.discord, label: "View on Discord", overlay: false, external: true };
         }
       }
       return { ...entry, href: `/products/${entry.id}`, priceLabel, isFree, cta };

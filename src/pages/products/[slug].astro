@@ -62,6 +62,13 @@ const hasOverview = Boolean(d.intro) || d.highlights.length > 0 || d.overview.le
         <div class="phero-actions" data-reveal>
           <BuyButton product={product} />
           {d.docs && <a href={d.docs} class="btn">Documentation</a>}
+          {
+            d.testUrl && (
+              <a href={d.testUrl} class="btn" target="_blank" rel="noopener noreferrer">
+                Try it in-game <Icon name="arrow-up-right" />
+              </a>
+            )
+          }
           {product.cta && <span class="phero-price">{product.priceLabel ?? STATUS_LABEL[d.status]}</span>}
         </div>
         {d.notice && <p class="phero-notice" data-reveal>{d.notice}</p>}
